@@ -1,0 +1,4127 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Furniture BOM & Cost Calculator — ระบบคำนวณต้นทุนเฟอร์นิเจอร์</title>
+  <style>
+    :root {
+      --bg-main: #FAF6F1;
+      --bg-card: #FFFFFF;
+      --bg-sub: #F3EDE4;
+      --bg-hover: #EFE7DC;
+      --text-primary: #1F1D1A;
+      --text-secondary: #5C554C;
+      --text-muted: #8C8275;
+      --accent: #B85D19;
+      --accent-hover: #964910;
+      --accent-soft: #FCEEE3;
+      --success: #1E7E48;
+      --success-soft: #E5F6EC;
+      --danger: #C83232;
+      --danger-soft: #FCE8E8;
+      --info: #1D64A6;
+      --info-soft: #E6F0FA;
+      --border: #E2D9CE;
+      --shadow-sm: 0 2px 6px rgba(31, 29, 26, 0.05);
+      --shadow-md: 0 6px 18px rgba(31, 29, 26, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Prompt", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #D97A2B);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(184, 93, 25, 0.25);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(184, 93, 25, 0.28);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+      .grid-2-equal {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--bg-sub);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-highlight {
+      font-weight: 700;
+      font-size: 16px;
+      background-color: #FFFDFB;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      min-height: 40px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+      min-height: 34px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-sub);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-success:hover {
+      filter: brightness(0.92);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #F5C2C2;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-info {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: #C2DCF5;
+    }
+
+    .btn-info:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Summary KPI Cards */
+    .kpi-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .kpi-box.accent {
+      background: var(--accent-soft);
+      border-color: #F2C8A8;
+    }
+
+    .kpi-box.success {
+      background: var(--success-soft);
+      border-color: #B8E3CA;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-box.accent .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-box.success .kpi-value {
+      color: var(--success);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 650px;
+    }
+
+    th {
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--bg-sub);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #FCF9F5;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+    }
+
+    .badge-up {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-down {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge-flat {
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+    }
+
+    .formula-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: #F6F1EA;
+      color: #8A3E08;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid #E8DDD0;
+      display: inline-block;
+    }
+
+    /* Template Formula Row */
+    .formula-item-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFFDFB;
+    }
+
+    .formula-item-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .formula-item-grid {
+        grid-template-columns: 1.4fr 1.3fr 1.6fr 0.7fr auto;
+        align-items: end;
+      }
+    }
+
+    .slot-editor-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .slot-editor-grid {
+        grid-template-columns: 1.3fr 1.4fr auto auto;
+        align-items: center;
+      }
+    }
+
+    .slot-selector-box {
+      background: #FFFDFB;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .slot-selector-item {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .slot-selector-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .override-select {
+      padding: 6px 8px !important;
+      font-size: 13px !important;
+      min-width: 175px;
+    }
+
+    .badge-t-auto {
+      background: var(--info-soft);
+      color: var(--info);
+      border: 1px solid #C2DCF5;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .snippet-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .snippet-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .snippet-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Modal / Dialog */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 22, 18, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    /* Canvas Chart Container */
+    .chart-container {
+      width: 100%;
+      height: 270px;
+      position: relative;
+      background: #FFFDFB;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 40px);
+    }
+
+    .toast {
+      background: #23201C;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s ease;
+    }
+
+    .toast.success { border-left: 4px solid #38C172; }
+    .toast.error { border-left: 4px solid #E3342F; }
+    .toast.info { border-left: 4px solid #3490DC; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .tpl-thumb {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      flex-shrink: 0;
+    }
+
+    .calc-tpl-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFDFB;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+
+    .calc-tpl-preview img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Quotation A4 Document Styling */
+    .qt-paper {
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      color: #1A1A1A;
+    }
+
+    .qt-watermark-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .qt-watermark-text {
+      font-size: 68px;
+      font-weight: 900;
+      color: rgba(184, 93, 25, 0.11);
+      transform: rotate(-30deg);
+      white-space: nowrap;
+      user-select: none;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      border: 4px solid rgba(184, 93, 25, 0.11);
+      padding: 8px 28px;
+      border-radius: 16px;
+    }
+
+    .qt-logo-box {
+      max-height: 76px;
+      max-width: 170px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .qt-header-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .qt-doc-badge {
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: 800;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .qt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      min-width: 100%;
+    }
+
+    .qt-table th {
+      background: #F4EFE9;
+      color: #2B2620;
+      border: 1px solid #DCD2C6;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .qt-table td {
+      border: 1px solid #E5DDD3;
+      padding: 9px 10px;
+      font-size: 13.5px;
+      vertical-align: top;
+    }
+
+    .qt-inline-input {
+      padding: 5px 8px !important;
+      font-size: 13px !important;
+      border: 1px dashed #CFC4B6 !important;
+      background: #FFFDFB !important;
+    }
+
+    .qt-inline-input:focus {
+      border-style: solid !important;
+      border-color: var(--accent) !important;
+    }
+
+    .qt-signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 36px;
+      padding-top: 12px;
+    }
+
+    .qt-sign-box {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .qt-sign-line {
+      border-bottom: 1px solid #888;
+      height: 36px;
+      margin: 0 auto 8px;
+      max-width: 220px;
+    }
+
+    /* Print Media Query for Clean A4 PDF Export */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 12pt !important;
+      }
+
+      header,
+      .no-print,
+      .toast-container,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .tab-panel {
+        display: none !important;
+      }
+
+      #tab-quotation {
+        display: block !important;
+      }
+
+      .qt-layout-grid {
+        display: block !important;
+      }
+
+      .qt-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+
+      .qt-inline-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        resize: none !important;
+        color: #000000 !important;
+      }
+
+      .qt-table th {
+        background: #EFEFEF !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .qt-doc-badge {
+        background: #B85D19 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .qt-watermark-text {
+        color: rgba(130, 130, 130, 0.16) !important;
+        border-color: rgba(130, 130, 130, 0.16) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Top Navigation -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🪚</div>
+        <div>
+          <h1 class="brand-title">Furniture BOM & Cost</h1>
+          <p class="brand-subtitle">ระบบถอดชิ้นส่วนเฟอร์นิเจอร์และคำนวณต้นทุนวัสดุ</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="tab-calc">📐 คำนวณราคา</button>
+        <button class="nav-tab" data-tab="tab-quotation">📄 ใบเสนอราคา (<span id="nav-qt-count">0</span>)</button>
+        <button class="nav-tab" data-tab="tab-templates">🛠️ แม่แบบสูตร</button>
+        <button class="nav-tab" data-tab="tab-materials">📦 วัสดุ & กราฟราคา</button>
+        <button class="nav-tab" data-tab="tab-sync">⚙️ ซิงก์ & สำรองข้อมูล</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- TAB 1: CALCULATOR & BOM                                             -->
+    <!-- =================================================================== -->
+    <section id="tab-calc" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Left: Input Controls -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📏 กำหนดขนาดและชนิดเฟอร์นิเจอร์</h2>
+            </div>
+
+            <div class="form-group">
+              <label for="calc-template">เลือกแม่แบบเฟอร์นิเจอร์</label>
+              <select id="calc-template"></select>
+            </div>
+
+            <!-- Selected Template Image & Description Preview -->
+            <div id="calc-template-preview-box" class="calc-tpl-preview" style="display:none;">
+              <img id="calc-template-preview-img" src="" alt="รูปตัวอย่างแม่แบบ" style="display:none;" />
+              <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.45;">
+                <strong id="calc-template-preview-title" style="color:var(--text-primary); display:block; margin-bottom:2px;"></strong>
+                <span id="calc-template-preview-desc"></span>
+              </div>
+            </div>
+
+            <!-- Dynamic Material Slots Selector -->
+            <div id="calc-slots-wrapper" class="slot-selector-box" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <strong style="font-size:13px; color:var(--accent);">🎨 เลือกสเปกวัสดุของชิ้นงานนี้ (สลับวัสดุได้ทันที)</strong>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-overrides" style="padding:3px 8px; font-size:11px; min-height:26px;">รีเซ็ตสเปก</button>
+              </div>
+              <div id="calc-slots-container"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="calc-project-name">ชื่อลูกค้า / ชื่อโปรเจกต์ / จุดติดตั้ง</label>
+              <input type="text" id="calc-project-name" placeholder="เช่น ตู้เสื้อผ้าห้องนอนใหญ่ คุณสมชาย" value="งานสั่งทำตัวอย่าง #01" />
+            </div>
+
+            <div class="grid-4">
+              <div class="form-group">
+                <label for="calc-w">กว้าง W (ซม.)</label>
+                <input type="number" id="calc-w" class="input-highlight" value="120" min="1" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label for="calc-h">สูง H (ซม.)</label>
+                <input type="number" id="calc-h" class="input-highlight" value="200" min="1" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label for="calc-d">ลึก D (ซม.)</label>
+                <input type="number" id="calc-d" class="input-highlight" value="60" min="1" step="0.5" />
+              </div>
+              <div class="form-group">
+                <label for="calc-t">หนาไม้ T (ซม.)</label>
+                <input type="number" id="calc-t" class="input-highlight" value="1.8" min="0.1" step="0.1" />
+              </div>
+            </div>
+            <div id="calc-t-source-hint" style="margin-top:-6px; margin-bottom:12px;"></div>
+
+            <div class="grid-2-equal">
+              <div class="form-group">
+                <label for="calc-waste">เผื่อสูญเสียรวม (%)</label>
+                <input type="number" id="calc-waste" value="5" min="0" max="100" step="1" />
+              </div>
+              <div class="form-group">
+                <label for="calc-margin">กำไรสุทธิ (%)</label>
+                <input type="number" id="calc-margin" value="25" min="0" max="500" step="1" />
+              </div>
+            </div>
+
+            <!-- Standard Labor Rates Selector in Calculator -->
+            <div style="background:#FFFDFB; border:1px solid var(--border); border-radius:var(--radius-md); padding:10px 12px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:13px; color:var(--info);">👷 เลือกค่าแรงช่างกลางสำหรับชิ้นงานนี้</strong>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="document.querySelector('[data-tab=\'tab-materials\']').click()" style="padding:2px 8px; font-size:11px; min-height:24px;">ตั้งค่าแรงกลาง</button>
+              </div>
+              <div id="calc-labor-checklist" style="font-size:13px;"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="calc-item-qty">จำนวนชุด/ชิ้น ที่สั่งทำในรายการนี้</label>
+              <input type="number" id="calc-item-qty" value="1" min="1" step="1" />
+            </div>
+
+            <div class="btn-group" style="margin-top: 8px;">
+              <button class="btn btn-success" id="btn-add-to-qt" style="flex:1.4;">📄 เพิ่มลงใบเสนอราคา</button>
+              <button class="btn btn-primary" id="btn-save-quote" style="flex:1;">💾 บันทึกย่อย</button>
+              <button class="btn btn-secondary" id="btn-copy-line">📋 LINE</button>
+            </div>
+          </div>
+
+          <!-- Saved Quotes History -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🗂️ ประวัติใบถอดวัสดุที่บันทึกไว้</h3>
+              <span class="badge" id="saved-quotes-count">0 รายการ</span>
+            </div>
+            <div id="saved-quotes-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: Summary & Detailed BOM Table -->
+        <div>
+          <!-- KPI Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">💰 สรุปต้นทุนและราคาประเมิน</h2>
+              <span class="badge" id="calc-template-desc">พร้อมคำนวณ</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="kpi-box">
+                <div class="kpi-label">ต้นทุนวัสดุ + ค่าแรง</div>
+                <div class="kpi-value" id="kpi-base-cost">0.00 ฿</div>
+                <div class="kpi-sub" id="kpi-base-breakdown">วัสดุ 0.00 + ค่าแรง 0.00</div>
+              </div>
+              <div class="kpi-box accent">
+                <div class="kpi-label">ต้นทุนสุทธิ (+เผื่อสูญเสียวัสดุ)</div>
+                <div class="kpi-value" id="kpi-net-cost">0.00 ฿</div>
+                <div class="kpi-sub" id="kpi-waste-detail">เผื่อสูญเสียวัสดุ 5%</div>
+              </div>
+              <div class="kpi-box success">
+                <div class="kpi-label">ราคาเสนอขายแนะนำ</div>
+                <div class="kpi-value" id="kpi-sell-price">0.00 ฿</div>
+                <div class="kpi-sub" id="kpi-margin-detail">บวกกำไร 25%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed BOM Breakdown -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🔩 รายการแยกชิ้นส่วนดีเทล (Bill of Materials)</h3>
+              <span class="badge" id="bom-items-count">0 ชิ้นส่วน</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>ชิ้นส่วน / รายละเอียด</th>
+                    <th>วัสดุที่ใช้ (เปลี่ยนเฉพาะชิ้นได้)</th>
+                    <th>สูตรคำนวณ</th>
+                    <th class="text-right">ปริมาณสุทธิ</th>
+                    <th class="text-right">ราคา/หน่วย</th>
+                    <th class="text-right">รวม (บาท)</th>
+                  </tr>
+                </thead>
+                <tbody id="bom-table-body"></tbody>
+              </table>
+            </div>
+            <p class="helper-text">* ปริมาณสุทธิคำนวณตามขนาด W, H, D, T (ความหนา T อัปเดตอัตโนมัติตามวัสดุโครงหลัก) และสามารถเปลี่ยนวัสดุเฉพาะชิ้นในตารางได้ทันที</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1.5: PROJECT QUOTATION (A4 / PDF PRINTABLE)                     -->
+    <!-- =================================================================== -->
+    <section id="tab-quotation" class="tab-panel">
+      <div class="grid-2 qt-layout-grid">
+        <!-- Left Controls (Hidden when printing) -->
+        <div class="no-print">
+          <!-- Saved Quotation Projects Manager -->
+          <div class="card" style="border-color: #C2DCF5; background: #F8FBFF;">
+            <div class="card-header" style="border-bottom-color: #DCEAF8;">
+              <h2 class="card-title" style="color: var(--info);">📁 บันทึก & เปิดใบเสนอราคาโปรเจกต์</h2>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-qt-new-project">+ สร้างใบใหม่</button>
+            </div>
+            <div class="form-group">
+              <label for="qt-project-title">ชื่อโปรเจกต์สำหรับจัดเก็บ (เช่น บ้านคุณสมชาย เฟส 1)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="qt-project-title" placeholder="ตั้งชื่อโปรเจกต์เพื่อเซฟเก็บไว้แก้ไข..." />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-qt-save-project" style="white-space:nowrap;">💾 เซฟโปรเจกต์</button>
+              </div>
+            </div>
+            <div id="qt-saved-projects-list" style="max-height: 185px; overflow-y: auto;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🏢 ข้อมูลหัวเอกสาร & เงื่อนไข</h2>
+            </div>
+
+            <div class="form-group">
+              <label for="qt-logo-file">ตราบริษัท / โลโก้ร้าน (แสดงบนหัวใบเสนอราคา)</label>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer; flex:1;">
+                  🖼️ เลือกรูปโลโก้บริษัท...
+                  <input type="file" id="qt-logo-file" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-qt-remove-logo" style="display:none;">ลบรูป</button>
+              </div>
+              <div id="qt-logo-admin-preview" style="margin-top:8px; display:none; padding:8px; background:var(--bg-sub); border-radius:8px; text-align:center;">
+                <img id="qt-logo-admin-img" src="" alt="Logo Preview" style="max-height:60px; max-width:100%; object-fit:contain;" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="qt-shop-name">ชื่อร้าน / โรงงานเฟอร์นิเจอร์ของเรา</label>
+              <input type="text" id="qt-shop-name" placeholder="เช่น หจก. เจริญการช่าง บิลท์อิน" />
+            </div>
+
+            <div class="form-group">
+              <label for="qt-shop-info">ที่อยู่ / เบอร์โทร / เลขผู้เสียภาษีร้าน</label>
+              <textarea id="qt-shop-info" rows="2" placeholder="เช่น 99/12 ถ.เพชรเกษม อ.หาดใหญ่ จ.สงขลา โทร. 081-234-5678"></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-group">
+              <label for="qt-cust-name">ชื่อลูกค้า / บริษัท</label>
+              <input type="text" id="qt-cust-name" placeholder="เช่น คุณสมชาย ใจดี (บ้านพักอาศัย)" />
+            </div>
+
+            <div class="form-group">
+              <label for="qt-cust-info">ที่อยู่หน้างาน / เบอร์โทรติดต่อลูกค้า</label>
+              <textarea id="qt-cust-info" rows="2" placeholder="เช่น หมู่บ้านแกรนด์วิลล์ ซอย 4 โทร. 089-999-8888"></textarea>
+            </div>
+
+            <div class="grid-2-equal">
+              <div class="form-group">
+                <label for="qt-doc-no">เลขที่ใบเสนอราคา</label>
+                <input type="text" id="qt-doc-no" />
+              </div>
+              <div class="form-group">
+                <label for="qt-doc-date">วันที่ออกเอกสาร</label>
+                <input type="date" id="qt-doc-date" />
+              </div>
+            </div>
+
+            <div class="grid-2-equal">
+              <div class="form-group">
+                <label for="qt-valid-days">ยืนยันราคาภายใน (วัน)</label>
+                <input type="number" id="qt-valid-days" value="15" min="1" />
+              </div>
+              <div class="form-group">
+                <label for="qt-vat-mode">รูปแบบภาษีมูลค่าเพิ่ม (VAT)</label>
+                <select id="qt-vat-mode">
+                  <option value="none">ไม่คิด VAT (บิลเงินสด/ทั่วไป)</option>
+                  <option value="exclude">ราคายังไม่รวม VAT (+7%)</option>
+                  <option value="include">ราคารวม VAT 7% แล้ว</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2-equal">
+              <div class="form-group">
+                <label for="qt-discount">ส่วนลดท้ายบิล (บาท)</label>
+                <input type="number" id="qt-discount" value="0" min="0" step="100" />
+              </div>
+              <div class="form-group">
+                <label for="qt-deposit-pct">มัดจำงวดแรกสั่งผลิต (%)</label>
+                <input type="number" id="qt-deposit-pct" value="50" min="0" max="100" step="5" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="qt-terms">เงื่อนไขการชำระเงินและรับประกัน</label>
+              <textarea id="qt-terms" rows="3"></textarea>
+            </div>
+
+            <div style="background:var(--bg-sub); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:12px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:8px; color:var(--text-primary);">
+                <input type="checkbox" id="qt-watermark-enabled" style="width:18px; height:18px; accent-color:var(--accent);" />
+                <span>💧 แสดงลายน้ำบนใบเสนอราคา (Watermark)</span>
+              </label>
+              <div id="qt-watermark-input-wrap" style="display:none;">
+                <label for="qt-watermark-text" style="font-size:12px;">ข้อความลายน้ำ (เช่น ฉบับร่าง / DRAFT / สำเนา / เสนอราคา)</label>
+                <input type="text" id="qt-watermark-text" placeholder="เช่น ฉบับร่าง / DRAFT" />
+                <div class="snippet-bar">
+                  <button type="button" class="snippet-btn" onclick="window.__setQtWatermarkPreset('ฉบับร่าง / DRAFT')">ฉบับร่าง / DRAFT</button>
+                  <button type="button" class="snippet-btn" onclick="window.__setQtWatermarkPreset('สำเนา / COPY')">สำเนา / COPY</button>
+                  <button type="button" class="snippet-btn" onclick="window.__setQtWatermarkPreset('ตัวอย่าง / SAMPLE')">ตัวอย่าง / SAMPLE</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-info btn-sm" id="btn-qt-add-custom">+ เพิ่มค่าขนส่ง/ติดตั้ง</button>
+              <button class="btn btn-danger btn-sm" id="btn-qt-clear">🗑️ ล้างรายการในใบเสนอราคา</button>
+            </div>
+          </div>
+
+          <!-- Internal Profit Summary Card (Only visible to workshop owner, hidden on print) -->
+          <div class="card" style="background: var(--success-soft); border-color: #B8E3CA;">
+            <div class="card-header" style="border-bottom-color: #CBEAD8;">
+              <h3 class="card-title" style="color: var(--success);">🔒 สรุปต้นทุน & กำไรโปรเจกต์ (ซ่อนตอนพิมพ์)</h3>
+            </div>
+            <div style="font-size: 13.5px; line-height: 1.8;">
+              <div style="display:flex; justify-content:space-between;">
+                <span>ต้นทุนวัสดุสุทธิรวมทั้งโปรเจกต์:</span>
+                <strong id="qt-internal-cost">0.00 ฿</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span>ยอดเสนอขายลูกค้า (ก่อน VAT):</span>
+                <strong id="qt-internal-rev">0.00 ฿</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:15px; color:var(--success); border-top:1px dashed #9ED4B6; padding-top:6px; margin-top:6px;">
+                <span>กำไรขั้นต้น + ค่าแรงคงเหลือ:</span>
+                <strong id="qt-internal-profit">0.00 ฿ (0%)</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: A4 Printable Quotation Preview -->
+        <div>
+          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <span class="helper-text" style="margin:0;">💡 สามารถพิมพ์แก้ไขรายละเอียดและจำนวนในตารางด้านล่างได้โดยตรง ก่อนกดบันทึก PDF</span>
+            <div class="btn-group">
+              <button class="btn btn-secondary btn-sm" id="btn-qt-copy-text">📋 คัดลอกสรุปส่ง LINE</button>
+              <button class="btn btn-primary" id="btn-qt-print">🖨️ พิมพ์ / บันทึกเป็น PDF (A4)</button>
+            </div>
+          </div>
+
+          <div class="qt-paper" id="qt-printable-area">
+            <!-- Watermark Overlay -->
+            <div class="qt-watermark-overlay" id="view-qt-watermark-wrap" style="display:none;">
+              <div class="qt-watermark-text" id="view-qt-watermark-text">ฉบับร่าง / DRAFT</div>
+            </div>
+
+            <!-- Document Header -->
+            <div class="qt-header-grid">
+              <div style="flex:1.4; min-width:240px; display:flex; align-items:flex-start; gap:14px;">
+                <img id="view-qt-logo" class="qt-logo-box" src="" alt="Company Logo" style="display:none;" />
+                <div>
+                  <h2 id="view-qt-shop-name" style="margin:0 0 4px; font-size:20px; color:var(--text-primary);">โรงงานเฟอร์นิเจอร์และงานบิลท์อิน</h2>
+                  <div id="view-qt-shop-info" style="font-size:13px; color:var(--text-secondary); white-space:pre-line;"></div>
+                </div>
+              </div>
+              <div style="text-align:right; min-width:200px;">
+                <div class="qt-doc-badge">ใบเสนอราคา / QUOTATION</div>
+                <div style="font-size:13px;"><strong>เลขที่:</strong> <span id="view-qt-doc-no">-</span></div>
+                <div style="font-size:13px;"><strong>วันที่:</strong> <span id="view-qt-doc-date">-</span></div>
+                <div style="font-size:12px; color:var(--text-secondary);">ยืนยันราคาภายใน <span id="view-qt-valid-days">15</span> วัน</div>
+              </div>
+            </div>
+
+            <!-- Customer Box -->
+            <div style="background:#FAF7F2; border:1px solid #E6DDD2; border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13.5px;">
+              <div><strong>เรียนลูกค้า:</strong> <span id="view-qt-cust-name">-</span></div>
+              <div style="color:var(--text-secondary); margin-top:2px; white-space:pre-line;" id="view-qt-cust-info"></div>
+            </div>
+
+            <!-- Quotation Line Items Table -->
+            <table class="qt-table">
+              <thead>
+                <tr>
+                  <th style="width:42px; text-align:center;">ลำดับ</th>
+                  <th>รายการเฟอร์นิเจอร์ / ขนาดและสเปกวัสดุ</th>
+                  <th style="width:72px; text-align:center;">จำนวน</th>
+                  <th style="width:115px; text-align:right;">ราคา/หน่วย (฿)</th>
+                  <th style="width:120px; text-align:right;">จำนวนเงิน (฿)</th>
+                  <th class="no-print" style="width:44px; text-align:center;">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="qt-items-tbody"></tbody>
+            </table>
+
+            <!-- Totals & Terms Grid -->
+            <div style="display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-start;">
+              <div style="flex:1.3; min-width:240px; font-size:12.5px; color:var(--text-secondary);">
+                <strong style="color:var(--text-primary);">เงื่อนไขและหมายเหตุ:</strong>
+                <div id="view-qt-terms" style="white-space:pre-line; margin-top:4px; line-height:1.6;"></div>
+                <div id="view-qt-deposit-note" style="margin-top:8px; padding:8px 10px; background:var(--accent-soft); border-radius:6px; color:var(--accent); font-weight:600;"></div>
+              </div>
+
+              <div style="flex:1; min-width:250px;">
+                <table style="width:100%; border-collapse:collapse; font-size:13.5px; min-width:100%;">
+                  <tr>
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE;">รวมเป็นเงิน (Subtotal)</td>
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE; text-align:right;" id="qt-sum-subtotal">0.00</td>
+                  </tr>
+                  <tr id="qt-row-discount" style="display:none;">
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE; color:var(--danger);">หักส่วนลดพิเศษ</td>
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE; text-align:right; color:var(--danger);" id="qt-sum-discount">-0.00</td>
+                  </tr>
+                  <tr id="qt-row-after-disc" style="display:none;">
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE;">ยอดหลังหักส่วนลด</td>
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE; text-align:right;" id="qt-sum-after-disc">0.00</td>
+                  </tr>
+                  <tr id="qt-row-vat" style="display:none;">
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE;" id="qt-vat-label">ภาษีมูลค่าเพิ่ม 7%</td>
+                    <td style="padding:6px 8px; border-bottom:1px solid #EEE; text-align:right;" id="qt-sum-vat">0.00</td>
+                  </tr>
+                  <tr style="background:#FAF3EB;">
+                    <td style="padding:10px 8px; font-weight:800; font-size:15px; color:var(--accent);">ยอดเงินสุทธิทั้งสิ้น (บาท)</td>
+                    <td style="padding:10px 8px; font-weight:800; font-size:16px; text-align:right; color:var(--accent);" id="qt-sum-grand">0.00</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- Approval Signatures -->
+            <div class="qt-signatures">
+              <div class="qt-sign-box">
+                <div class="qt-sign-line"></div>
+                <div>ผู้อนุมัติสั่งทำ / ลูกค้า</div>
+                <div>วันที่ ........ / ........ / ............</div>
+              </div>
+              <div class="qt-sign-box">
+                <div class="qt-sign-line"></div>
+                <div>ผู้เสนอราคา / ผู้รับจ้าง</div>
+                <div>วันที่ ........ / ........ / ............</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: FURNITURE TEMPLATES & FORMULA BUILDER                        -->
+    <!-- =================================================================== -->
+    <section id="tab-templates" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left: Template List -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📚 แม่แบบเฟอร์นิเจอร์ทั้งหมด</h2>
+            <button class="btn btn-primary btn-sm" id="btn-new-template">+ สร้างแม่แบบใหม่</button>
+          </div>
+          <div id="template-list-container"></div>
+        </div>
+
+        <!-- Right: Template Editor -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="editor-mode-title">✏️ แก้ไขแม่แบบเฟอร์นิเจอร์</h2>
+            <div class="btn-group">
+              <button class="btn btn-secondary btn-sm" id="btn-test-formula">🧪 ทดสอบคำนวณสูตร</button>
+              <button class="btn btn-primary btn-sm" id="btn-save-template">💾 บันทึกแม่แบบ</button>
+            </div>
+          </div>
+
+          <input type="hidden" id="edit-template-id" />
+
+          <div class="grid-2-equal">
+            <div class="form-group">
+              <label for="edit-template-name">ชื่อชนิดเฟอร์นิเจอร์</label>
+              <input type="text" id="edit-template-name" placeholder="เช่น ตู้ลอยติดผนัง 2 บานเปิด" />
+            </div>
+            <div class="form-group">
+              <label for="edit-template-desc">คำอธิบายโครงสร้าง / หมายเหตุ</label>
+              <input type="text" id="edit-template-desc" placeholder="เช่น โครงไม้เลือกสเปกได้ ปิดขอบรอบตัว" />
+            </div>
+          </div>
+
+          <!-- Template Reference Image Upload -->
+          <div class="form-group" style="background:#FFFDFB; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;">
+            <label for="edit-template-image-file" style="margin-bottom:6px;">🖼️ รูปภาพตัวอย่างเฟอร์นิเจอร์ / แบบร่าง (ช่วยให้ช่างคนอื่นเลือกแม่แบบได้ง่ายขึ้น)</label>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <div id="edit-template-image-preview-wrap" style="display:none; position:relative;">
+                <img id="edit-template-image-preview" src="" alt="Preview" style="width:96px; height:96px; object-fit:cover; border-radius:8px; border:1px solid var(--border); display:block;" />
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+                  📷 เลือกรูปเฟอร์นิเจอร์...
+                  <input type="file" id="edit-template-image-file" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-remove-template-image" style="display:none;">ลบรูป</button>
+                <span class="helper-text" style="margin:0;">รองรับรูปถ่ายชิ้นงานจริงหรือภาพสเก็ตช์ (ย่อขนาดอัตโนมัติ)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material Slots Builder -->
+          <div style="background: var(--accent-soft); border: 1px solid #F2C8A8; padding: 12px; border-radius: var(--radius-md); margin-bottom: 14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:14px; color:var(--accent);">🎨 1. กำหนดกลุ่มวัสดุที่สลับสเปกได้ (Material Slots)</strong>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-slot">+ เพิ่มกลุ่มวัสดุ (Slot)</button>
+            </div>
+            <p class="helper-text" style="margin-top:0; margin-bottom:10px; color:var(--text-secondary);">
+              สร้างช่องวัสดุ เช่น <strong>ไม้โครงหลัก</strong>, <strong>ไม้หน้าบาน</strong>, <strong>ชุดฟิตติ้ง</strong> เพื่อให้หน้าคำนวณสลับชนิดวัสดุได้ทันที (ติ๊กเลือก "คุมความหนา T" เพื่อดึงความหนาไม้ไปคำนวณอัตโนมัติ)
+            </p>
+            <div id="template-slots-editor"></div>
+          </div>
+
+          <div style="background: var(--bg-sub); padding: 12px; border-radius: var(--radius-md); margin-bottom: 14px; font-size: 13px;">
+            <strong>💡 ตัวแปรมาตรฐานที่ใช้เขียนสูตรได้ (หน่วย: เซนติเมตร):</strong><br />
+            <span class="formula-code">W</span> = กว้าง &nbsp;|&nbsp;
+            <span class="formula-code">H</span> = สูง &nbsp;|&nbsp;
+            <span class="formula-code">D</span> = ลึก &nbsp;|&nbsp;
+            <span class="formula-code">T</span> = ความหนาไม้ (ดึงจาก Slot หลักอัตโนมัติ) &nbsp;|&nbsp;
+            รองรับ <span class="formula-code">+ - * / ( ) ? : Math.ceil()</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:15px;">🔩 2. รายการชิ้นส่วนประกอบ (ผูกกับกลุ่มวัสดุ Slot หรือวัสดุตรง)</strong>
+            <button class="btn btn-info btn-sm" id="btn-add-part">+ เพิ่มชิ้นส่วนย่อย</button>
+          </div>
+
+          <div id="template-parts-editor"></div>
+
+          <!-- Test Formula Preview Box -->
+          <div id="formula-test-box" style="display:none; margin-top:16px; padding:14px; border:1px solid var(--info); background:var(--info-soft); border-radius:var(--radius-md);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="color:var(--info);" id="formula-test-header">🧪 ผลทดสอบคำนวณสูตร (จำลองขนาด W=120, H=200, D=60 ซม.)</strong>
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('formula-test-box').style.display='none'">ปิด</button>
+            </div>
+            <div id="formula-test-result" style="font-size:13px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: MATERIALS & PRICE HISTORY CHART                              -->
+    <!-- =================================================================== -->
+    <section id="tab-materials" class="tab-panel">
+      <div class="grid-2">
+        <!-- Left: Add New Material & Price Trend Chart -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">➕ เพิ่มรายการวัสดุใหม่เข้าคลัง</h2>
+            </div>
+            <div class="form-group">
+              <label for="mat-name">ชื่อวัสดุ / อุปกรณ์</label>
+              <input type="text" id="mat-name" placeholder="เช่น ไม้ MDF กันชื้น (HMR) 16มม." />
+            </div>
+            <div class="grid-2-equal">
+              <div class="form-group">
+                <label for="mat-category">หมวดหมู่</label>
+                <select id="mat-category">
+                  <option value="ไม้แผ่น">ไม้แผ่น</option>
+                  <option value="วัสดุปิดผิว">วัสดุปิดผิว</option>
+                  <option value="ฟิตติ้ง/อุปกรณ์">ฟิตติ้ง/อุปกรณ์</option>
+                  <option value="เคมีภัณฑ์/กาว">เคมีภัณฑ์/กาว</option>
+                  <option value="สกรู/วัสดุสิ้นเปลือง">สกรู/วัสดุสิ้นเปลือง</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="mat-unit">หน่วยใช้งานในสูตร</label>
+                <input type="text" id="mat-unit" placeholder="เช่น ตร.ม., เมตร, ตัว, กรัม" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="mat-thickness">ความหนา T (ซม.)</label>
+                <input type="number" id="mat-thickness" step="0.05" min="0" placeholder="เช่น 1.6 หรือ 1.8" />
+                <span class="helper-text" style="font-size:11px;">ใส่เฉพาะไม้แผ่น (ถ้าไม่ใช่ใส่ 0)</span>
+              </div>
+              <div class="form-group">
+                <label for="mat-price">ราคา/หน่วย (บาท)</label>
+                <input type="number" id="mat-price" step="0.01" min="0" placeholder="เช่น 340.00" />
+              </div>
+              <div class="form-group">
+                <label for="mat-supplier">ร้านค้า / หมายเหตุ</label>
+                <input type="text" id="mat-supplier" placeholder="เช่น ร้านเจริญค้าไม้" />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-material" style="width:100%;">💾 บันทึกวัสดุใหม่</button>
+          </div>
+
+          <!-- Chart Viewer Card -->
+          <div class="card" id="price-chart-card">
+            <div class="card-header">
+              <h3 class="card-title">📈 กราฟแนวโน้มราคาซื้อแต่ละครั้ง</h3>
+            </div>
+            <div id="chart-material-header">
+              <strong id="chart-mat-title" style="font-size:15px; color:var(--accent);">เลือกวัสดุจากตารางด้านขวาเพื่อดูกราฟ</strong>
+              <p id="chart-mat-stats" class="helper-text" style="margin:4px 0 0;">คลิกปุ่ม "📈 กราฟ" ที่รายการวัสดุใดก็ได้</p>
+            </div>
+            <div class="chart-container">
+              <canvas id="price-history-canvas"></canvas>
+            </div>
+            <div id="chart-history-log" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Material List -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📦 คลังวัสดุและประวัติราคาซื้อ</h2>
+            <input type="text" id="mat-search" placeholder="🔍 ค้นหาชื่อวัสดุ..." style="max-width: 220px;" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ชื่อวัสดุ / หมวดหมู่</th>
+                  <th>หน่วย / หนา</th>
+                  <th class="text-right">ราคาล่าสุด</th>
+                  <th class="text-center">แนวโน้ม</th>
+                  <th class="text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="materials-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Standard Labor Rates Manager -->
+          <div class="card-header" style="margin-top:8px;">
+            <h2 class="card-title">👷 ฐานข้อมูลค่าแรงกลาง (Standard Labor Rates)</h2>
+          </div>
+          <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
+            บันทึกอัตราค่าแรงมาตรฐานของโรงงานเก็บไว้ เพื่อเลือกติ๊กคำนวณรวมในชิ้นงานแต่ละรายการได้ทันที
+          </p>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="labor-name">รายการค่าแรง</label>
+              <input type="text" id="labor-name" placeholder="เช่น ค่าแรงช่างไม้ประกอบตู้" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="labor-type">รูปแบบการคิดค่าแรง</label>
+              <select id="labor-type">
+                <option value="fixed">เหมาต่อชิ้นงาน (บาท/ชุด)</option>
+                <option value="area_wh">ตามพื้นที่หน้าตัด W×H (บาท/ตร.ม.)</option>
+                <option value="pct_material">คิดเป็น % ของค่าวัสดุ</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="labor-rate">อัตราค่าแรง (บาท หรือ %)</label>
+              <div style="display:flex; gap:6px;">
+                <input type="number" id="labor-rate" step="1" min="0" placeholder="เช่น 1200" />
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-labor" style="white-space:nowrap;">+ เพิ่ม</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width:480px;">
+              <thead>
+                <tr>
+                  <th>รายการค่าแรง</th>
+                  <th>วิธีคำนวณ</th>
+                  <th class="text-right">อัตราค่าแรง</th>
+                  <th class="text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="labor-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SYNC & BACKUP                                                -->
+    <!-- =================================================================== -->
+    <section id="tab-sync" class="tab-panel">
+      <div class="grid-2-equal">
+        <!-- Left: Firebase Cloud Sync -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">☁️ ซิงก์ข้อมูลข้ามเครื่อง (iPad ↔ คอมพิวเตอร์)</h2>
+            <span class="badge" id="sync-status-badge">ออฟไลน์ (Local)</span>
+          </div>
+          <p class="helper-text" style="margin-top:0; margin-bottom:12px;">
+            ใช้ร่วมกับ <strong>Firebase Realtime Database</strong> (ฟรี) เพื่ออัปโหลดและดึงข้อมูลวัสดุ แม่แบบสูตร ค่าแรง และใบเสนอราคาโปรเจกต์ข้ามอุปกรณ์
+          </p>
+          <div class="form-group">
+            <label for="fb-url">Firebase Realtime Database URL</label>
+            <input type="text" id="fb-url" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" />
+          </div>
+          <div class="form-group">
+            <label for="fb-room">รหัสห้องข้อมูลโรงงาน (Room ID)</label>
+            <input type="text" id="fb-room" placeholder="my-woodshop-2026" />
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" id="btn-fb-save-cfg">💾 บันทึกการตั้งค่า</button>
+            <button type="button" class="btn btn-primary" id="btn-fb-push">⬆️ อัปโหลดขึ้น Cloud</button>
+            <button type="button" class="btn btn-info" id="btn-fb-pull">⬇️ ดึงข้อมูลจาก Cloud</button>
+          </div>
+        </div>
+
+        <!-- Right: JSON Backup & Reset -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💾 สำรองและกู้คืนข้อมูล (ไฟล์ JSON ออฟไลน์)</h2>
+          </div>
+          <p class="helper-text" style="margin-top:0; margin-bottom:14px;">
+            แนะนำให้กดดาวน์โหลดไฟล์สำรองเก็บไว้เป็นระยะ หรือใช้ส่งข้อมูลข้ามเครื่องผ่าน AirDrop / LINE โดยไม่ต้องต่ออินเทอร์เน็ต
+          </p>
+          <div class="btn-group" style="margin-bottom:16px;">
+            <button type="button" class="btn btn-success" id="btn-export-json">📤 ดาวน์โหลดไฟล์สำรอง (.json)</button>
+            <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
+              📥 นำเข้าไฟล์กู้คืน (.json)
+              <input type="file" id="input-import-json" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 class="card-title" style="font-size:14px; margin-bottom:10px;">🧹 จัดการข้อมูลระบบ</h3>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-demo">🔄 โหลดข้อมูลตัวอย่างเริ่มต้น</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all">🗑️ ล้างข้อมูลทั้งหมดเพื่อเริ่มระบบว่าง</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: UPDATE MATERIAL PRICE                                        -->
+  <!-- =================================================================== -->
+  <div class="modal-backdrop" id="modal-update-price">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="card-header">
+        <h3 class="card-title">💲 อัปเดตราคาซื้อวัสดุใหม่</h3>
+        <button class="btn btn-sm btn-secondary" id="btn-close-price-modal">✕</button>
+      </div>
+      <input type="hidden" id="upd-mat-id" />
+      <p id="upd-mat-name" style="font-weight:700; color:var(--accent); margin-top:0;"></p>
+      <p id="upd-mat-old-price" class="helper-text" style="margin-bottom:14px;"></p>
+
+      <div class="form-group">
+        <label for="upd-price-val">ราคาใหม่ต่อหน่วยใช้งาน (บาท)</label>
+        <input type="number" id="upd-price-val" step="0.01" min="0" class="input-highlight" />
+      </div>
+      <div class="form-group">
+        <label for="upd-price-date">วันที่ซื้อ / วันที่ปรับราคา</label>
+        <input type="date" id="upd-price-date" />
+      </div>
+      <div class="form-group">
+        <label for="upd-price-note">ร้านค้า / หมายเหตุการซื้อ</label>
+        <input type="text" id="upd-price-note" placeholder="เช่น ซื้อล็อตใหม่ ร้านไทยวัสดุ" />
+      </div>
+
+      <div class="btn-group" style="justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-secondary" id="btn-cancel-price-modal">ยกเลิก</button>
+        <button class="btn btn-primary" id="btn-confirm-price-update">💾 บันทึกราคาใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CONFIRMATION DIALOG (แทน window.confirm)                     -->
+  <!-- =================================================================== -->
+  <div class="modal-backdrop" id="modal-confirm">
+    <div class="modal-box" style="max-width: 400px;">
+      <h3 class="card-title" id="confirm-title" style="margin-bottom:10px;">ยืนยันการทำรายการ</h3>
+      <p id="confirm-message" style="color:var(--text-secondary); font-size:14px; margin-bottom:18px;"></p>
+      <div class="btn-group" style="justify-content:flex-end;">
+        <button class="btn btn-secondary" id="btn-confirm-no">ยกเลิก</button>
+        <button class="btn btn-danger" id="btn-confirm-yes">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * 1. DEFAULT SAMPLE DATA (รองรับ Material Slots, Thickness T และสูตรสกรู)
+       * ===================================================================== */
+      const STORAGE_KEY = "furniture_bom_app_v2";
+
+      function getDefaultData() {
+        return {
+          materials: [
+            {
+              id: "mat_pb18",
+              name: "ไม้ปาร์ติเกิลเคลือบเมลามีน 18มม.",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 1.8,
+              currentPrice: 320,
+              history: [
+                { date: "2026-07-10", price: 295, note: "ร้านเอสซีจี โฮม" },
+                { date: "2026-09-05", price: 305, note: "ปรับราคาตามรอบไตรมาส" },
+                { date: "2026-10-20", price: 315, note: "ร้านเจริญค้าไม้" },
+                { date: "2026-12-01", price: 320, note: "ล็อตล่าสุด" }
+              ]
+            },
+            {
+              id: "mat_mdf16",
+              name: "ไม้ MDF กันชื้น (HMR) 16มม.",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 1.6,
+              currentPrice: 390,
+              history: [
+                { date: "2026-08-12", price: 375, note: "ร้านเจริญค้าไม้" },
+                { date: "2026-11-18", price: 390, note: "เกรดกันชื้นเขียว" }
+              ]
+            },
+            {
+              id: "mat_plas15",
+              name: "ไม้พลาสวูด (Plaswood) 15มม. กันน้ำ 100%",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 1.5,
+              currentPrice: 540,
+              history: [
+                { date: "2026-09-01", price: 520, note: "เกรดเฟอร์นิเจอร์ความหนาแน่นสูง" },
+                { date: "2026-12-02", price: 540, note: "ล็อตล่าสุด" }
+              ]
+            },
+            {
+              id: "mat_ply15",
+              name: "ไม้อัดยางเกรด A 15มม. ปิดผิวลามิเนต",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 1.5,
+              currentPrice: 460,
+              history: [
+                { date: "2026-10-15", price: 460, note: "ร้านค้าไม้บางโพ" }
+              ]
+            },
+            {
+              id: "mat_ply4",
+              name: "ไม้อัดยาง 4มม. แผ่นหลัง",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 0.4,
+              currentPrice: 140,
+              history: [
+                { date: "2026-08-01", price: 130, note: "ร้านเจริญค้าไม้" },
+                { date: "2026-10-12", price: 135, note: "สั่งยกมัด" },
+                { date: "2026-12-01", price: 140, note: "ราคาล่าสุด" }
+              ]
+            },
+            {
+              id: "mat_hmr6",
+              name: "ไม้ HMR 6มม. แผ่นหลังกันชื้น",
+              category: "ไม้แผ่น",
+              unit: "ตร.ม.",
+              thickness: 0.6,
+              currentPrice: 195,
+              history: [
+                { date: "2026-11-05", price: 195, note: "เหมาะสำหรับตู้ครัว/ห้องน้ำ" }
+              ]
+            },
+            {
+              id: "mat_pvc_w",
+              name: "ขอบปิดผิว PVC สีขาว/สีพื้น",
+              category: "วัสดุปิดผิว",
+              unit: "เมตร",
+              thickness: 0,
+              currentPrice: 12,
+              history: [
+                { date: "2026-07-15", price: 10.5, note: "ม้วนละ 100 เมตร" },
+                { date: "2026-10-02", price: 11.5, note: "สีขาวด้าน" },
+                { date: "2026-11-28", price: 12, note: "ร้านฟิตติ้งเซ็นเตอร์" }
+              ]
+            },
+            {
+              id: "mat_pvc_wood",
+              name: "ขอบปิดผิว PVC ลายไม้พรีเมียม",
+              category: "วัสดุปิดผิว",
+              unit: "เมตร",
+              thickness: 0,
+              currentPrice: 16,
+              history: [
+                { date: "2026-11-28", price: 16, note: "ลายไม้โอ๊ค/วอลนัท" }
+              ]
+            },
+            {
+              id: "mat_hinge_soft",
+              name: "บานพับถ้วย Soft-Close",
+              category: "ฟิตติ้ง/อุปกรณ์",
+              unit: "ตัว",
+              thickness: 0,
+              currentPrice: 45,
+              history: [
+                { date: "2026-08-10", price: 48, note: "ซื้อปลีก" },
+                { date: "2026-10-18", price: 46, note: "สั่งยกกล่อง 50 ตัว" },
+                { date: "2026-12-05", price: 45, note: "ดีลร้านประจำ" }
+              ]
+            },
+            {
+              id: "mat_hinge_std",
+              name: "บานพับถ้วยรุ่นมาตรฐาน (ธรรมดา)",
+              category: "ฟิตติ้ง/อุปกรณ์",
+              unit: "ตัว",
+              thickness: 0,
+              currentPrice: 22,
+              history: [
+                { date: "2026-11-01", price: 22, note: "รุ่นประหยัด" }
+              ]
+            },
+            {
+              id: "mat_glue",
+              name: "กาวลาเท็กซ์ TOA / กาวยาง",
+              category: "เคมีภัณฑ์/กาว",
+              unit: "กรัม",
+              thickness: 0,
+              currentPrice: 0.18,
+              history: [
+                { date: "2026-06-20", price: 0.15, note: "แกลลอนใหญ่ 3.5 กก." },
+                { date: "2026-08-25", price: 0.16, note: "ปรับราคาเคมีภัณฑ์" },
+                { date: "2026-10-30", price: 0.17, note: "ร้านฮาร์ดแวร์" },
+                { date: "2026-12-03", price: 0.18, note: "ล็อตปัจจุบัน" }
+              ]
+            },
+            {
+              id: "mat_screw",
+              name: "สกรูเกลียวปล่อย + พุก/เดือยไม้",
+              category: "สกรู/วัสดุสิ้นเปลือง",
+              unit: "ตัว",
+              thickness: 0,
+              currentPrice: 1.5,
+              history: [
+                { date: "2026-07-01", price: 1.3, note: "ซื้อยกกล่อง" },
+                { date: "2026-09-18", price: 1.4, note: "รวมฝาปิดหัวสกรู" },
+                { date: "2026-11-25", price: 1.5, note: "ชุดมาตรฐานโรงงาน" }
+              ]
+            },
+            {
+              id: "mat_slide",
+              name: "รางลิ้นชักลูกปืน Soft-Close (คู่)",
+              category: "ฟิตติ้ง/อุปกรณ์",
+              unit: "คู่",
+              thickness: 0,
+              currentPrice: 135,
+              history: [
+                { date: "2026-08-15", price: 145, note: "ขนาด 16-18 นิ้ว" },
+                { date: "2026-11-10", price: 135, note: "สั่งยกลัง" }
+              ]
+            }
+          ],
+          templates: [
+            {
+              id: "tpl_wardrobe_2d",
+              name: "ตู้เสื้อผ้า 2 บานเปิดมาตรฐาน (สลับสเปกวัสดุได้)",
+              description: "รองรับการสลับวัสดุตัวตู้ หน้าบาน แผ่นหลัง ขอบ PVC และบานพับ พร้อมปรับความหนา T และคำนวณสกรูตามขนาดอัตโนมัติ",
+              imageDataUrl: "",
+              slots: [
+                { slotId: "slot_carcass", slotName: "ไม้โครง/ตัวตู้หลัก", defaultMaterialId: "mat_pb18", controlsThickness: true },
+                { slotId: "slot_door", slotName: "ไม้หน้าบานประตู", defaultMaterialId: "mat_pb18", controlsThickness: false },
+                { slotId: "slot_back", slotName: "ไม้แผ่นหลังตู้", defaultMaterialId: "mat_ply4", controlsThickness: false },
+                { slotId: "slot_edge", slotName: "วัสดุปิดขอบ PVC", defaultMaterialId: "mat_pvc_w", controlsThickness: false },
+                { slotId: "slot_hinge", slotName: "ชุดบานพับถ้วย", defaultMaterialId: "mat_hinge_soft", controlsThickness: false }
+              ],
+              parts: [
+                { partName: "แผงข้างซ้าย-ขวา (2 ชิ้น)", slotId: "slot_carcass", materialId: "mat_pb18", formula: "2 * (H/100) * (D/100)" },
+                { partName: "แผงบน-ล่าง (2 ชิ้น)", slotId: "slot_carcass", materialId: "mat_pb18", formula: "2 * ((W - 2*T)/100) * (D/100)" },
+                { partName: "แผ่นชั้นวางภายใน (2 ชั้น)", slotId: "slot_carcass", materialId: "mat_pb18", formula: "2 * ((W - 2*T)/100) * ((D - 2)/100)" },
+                { partName: "แผ่นหลังตู้", slotId: "slot_back", materialId: "mat_ply4", formula: "(W/100) * (H/100)" },
+                { partName: "บานประตู 2 บาน", slotId: "slot_door", materialId: "mat_pb18", formula: "2 * ((W/2)/100) * (H/100)" },
+                { partName: "ขอบปิดผิว PVC รอบตัวตู้และบาน (+10%)", slotId: "slot_edge", materialId: "mat_pvc_w", formula: "((4*H + 4*W + 8*D) / 100) * 1.1" },
+                { partName: "บานพับถ้วย (แปรผันตามความสูงบาน)", slotId: "slot_hinge", materialId: "mat_hinge_soft", formula: "H >= 150 ? 6 : 4" },
+                { partName: "กาวลาเท็กซ์/กาวยางประกอบตู้", slotId: "", materialId: "mat_glue", formula: "((W*H + H*D) / 10000) * 120" },
+                { partName: "สกรูเกลียวปล่อยยึดโครง+แผ่นหลัง (ทุก 25 ซม. ปัดขึ้น)", slotId: "", materialId: "mat_screw", formula: "Math.ceil(D / 25) * 8 + Math.ceil((W + H) / 25) * 2 + 8" }
+              ]
+            },
+            {
+              id: "tpl_desk_2drw",
+              name: "โต๊ะทำงานพร้อมลิ้นชัก 2 ช่อง (สลับสเปกไม้ได้)",
+              description: "ท็อปโต๊ะและโครงขาเลือกสเปกไม้ได้ พร้อมลิ้นชัก 2 ช่อง รางลูกปืน กาว และสกรูคำนวณตามขนาด",
+              imageDataUrl: "",
+              slots: [
+                { slotId: "slot_top", slotName: "ไม้ท็อปโต๊ะและโครงขา", defaultMaterialId: "mat_mdf16", controlsThickness: true },
+                { slotId: "slot_back", slotName: "ไม้พื้นลิ้นชัก", defaultMaterialId: "mat_ply4", controlsThickness: false },
+                { slotId: "slot_edge", slotName: "วัสดุปิดขอบ PVC", defaultMaterialId: "mat_pvc_wood", controlsThickness: false }
+              ],
+              parts: [
+                { partName: "แผ่นท็อปโต๊ะด้านบน", slotId: "slot_top", materialId: "mat_mdf16", formula: "(W/100) * (D/100)" },
+                { partName: "แผงขาโต๊ะซ้าย-ขวา (2 ชิ้น)", slotId: "slot_top", materialId: "mat_mdf16", formula: "2 * ((H - T)/100) * (D/100)" },
+                { partName: "แผงบังตาด้านหลัง", slotId: "slot_top", materialId: "mat_mdf16", formula: "((W - 2*T)/100) * ((H * 0.45)/100)" },
+                { partName: "โครงกล่องลิ้นชัก 2 ช่อง", slotId: "slot_top", materialId: "mat_mdf16", formula: "2 * (0.45 * (D/100))" },
+                { partName: "พื้นลิ้นชัก 2 ช่อง", slotId: "slot_back", materialId: "mat_ply4", formula: "2 * ((W * 0.42)/100) * ((D - 5)/100)" },
+                { partName: "ขอบปิดผิว PVC รอบท็อปและหน้าลิ้นชัก", slotId: "slot_edge", materialId: "mat_pvc_wood", formula: "((2*W + 2*D + 4*H) / 100) * 1.1" },
+                { partName: "รางลิ้นชักลูกปืน Soft-Close (2 ชุด)", slotId: "", materialId: "mat_slide", formula: "2" },
+                { partName: "กาวลาเท็กซ์/กาวยางประกอบ", slotId: "", materialId: "mat_glue", formula: "((W*D) / 10000) * 150" },
+                { partName: "สกรูเกลียวปล่อยยึดโครงโต๊ะและลิ้นชัก (ปัดขึ้น)", slotId: "", materialId: "mat_screw", formula: "Math.ceil(W / 30) * 4 + Math.ceil(D / 20) * 6 + 12" }
+              ]
+            }
+          ],
+          savedQuotes: [],
+          savedQuotations: [],
+          laborRates: [
+            { id: "lab_carpenter", name: "ค่าแรงช่างไม้ตัดประกอบโครง", calcType: "area_wh", rate: 650, defaultChecked: true },
+            { id: "lab_laminate", name: "ค่าแรงปิดผิวลามิเนต/เก็บขอบ", calcType: "area_wh", rate: 250, defaultChecked: false },
+            { id: "lab_install", name: "ค่าแรงติดตั้งหน้างานต่อชุด", calcType: "fixed", rate: 800, defaultChecked: true },
+            { id: "lab_paint", name: "ค่าแรงพ่นสีอุตสาหกรรม/สีจริง", calcType: "pct_material", rate: 30, defaultChecked: false }
+          ],
+          activeQuotation: {
+            projectId: "",
+            projectTitle: "โปรเจกต์ลูกค้าทั่วไป #01",
+            logoDataUrl: "",
+            shopName: "โรงงานเฟอร์นิเจอร์และงานบิลท์อิน",
+            shopInfo: "บริการออกแบบ ผลิต และติดตั้งเฟอร์นิเจอร์ตามสั่ง\nโทร. 081-234-5678",
+            custName: "คุณลูกค้า",
+            custInfo: "",
+            docNo: "QT-" + new Date().toISOString().slice(0, 7).replace("-", "") + "-001",
+            docDate: new Date().toISOString().slice(0, 10),
+            validDays: 15,
+            vatMode: "none",
+            discount: 0,
+            depositPct: 50,
+            terms: "1. ระยะเวลาผลิตและติดตั้งประมาณ 15-25 วันทำการ หลังรับเงินมัดจำ\n2. รับประกันโครงสร้างและอุปกรณ์ฟิตติ้ง 1 ปีเต็ม",
+            watermarkEnabled: false,
+            watermarkText: "ฉบับร่าง / DRAFT",
+            items: []
+          },
+          firebaseConfig: {
+            url: "",
+            room: "my-woodshop-2026"
+          },
+          selectedChartMaterialId: "mat_pb18"
+        };
+      }
+
+      /* =====================================================================
+       * 2. STATE MANAGEMENT & LOCAL STORAGE
+       * ===================================================================== */
+      let appState = loadState();
+      // Runtime active selections in Calculator Tab
+      let activeSlotSelections = {}; // { slotId: materialId }
+      let activeLineOverrides = {};  // { partIndex: materialId }
+      let activeLaborSelections = {}; // { laborId: boolean }
+      let lastAutoThicknessSource = "";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const def = getDefaultData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+            return def;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed.materials || !parsed.templates) {
+            return getDefaultData();
+          }
+          // Migrate older templates if missing slots
+          parsed.templates.forEach((tpl) => {
+            if (!Array.isArray(tpl.slots)) tpl.slots = [];
+            if (typeof tpl.imageDataUrl !== "string") tpl.imageDataUrl = "";
+          });
+          parsed.materials.forEach((m) => {
+            if (typeof m.thickness !== "number") m.thickness = 0;
+          });
+          if (!Array.isArray(parsed.savedQuotations)) {
+            parsed.savedQuotations = [];
+          }
+          if (!Array.isArray(parsed.laborRates)) {
+            parsed.laborRates = getDefaultData().laborRates;
+          }
+          if (!parsed.activeQuotation) {
+            parsed.activeQuotation = getDefaultData().activeQuotation;
+          }
+          if (typeof parsed.activeQuotation.projectTitle !== "string") {
+            parsed.activeQuotation.projectTitle = parsed.activeQuotation.custName || "โปรเจกต์ใบเสนอราคา";
+          }
+          if (!Array.isArray(parsed.activeQuotation.items)) {
+            parsed.activeQuotation.items = [];
+          }
+          return parsed;
+        } catch (err) {
+          console.error("Failed to load state:", err);
+          return getDefaultData();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          showToast("ไม่สามารถบันทึกข้อมูลลงเครื่องได้: " + err.message, "error");
+        }
+      }
+
+      /* =====================================================================
+       * 3. CORE UI HELPERS (TOAST, CONFIRM MODAL, NUMBER FORMATTERS)
+       * ===================================================================== */
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      let pendingConfirmCallback = null;
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        pendingConfirmCallback = onConfirm;
+        document.getElementById("modal-confirm").classList.add("open");
+      }
+
+      document.getElementById("btn-confirm-no").addEventListener("click", () => {
+        document.getElementById("modal-confirm").classList.remove("open");
+        pendingConfirmCallback = null;
+      });
+
+      document.getElementById("btn-confirm-yes").addEventListener("click", () => {
+        document.getElementById("modal-confirm").classList.remove("open");
+        if (typeof pendingConfirmCallback === "function") {
+          pendingConfirmCallback();
+        }
+        pendingConfirmCallback = null;
+      });
+
+      function formatCurrency(val) {
+        const num = Number(val);
+        if (isNaN(num)) return "0.00";
+        return num.toLocaleString("th-TH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatQty(val) {
+        const num = Number(val);
+        if (isNaN(num)) return "สูตรผิดพลาด";
+        if (Math.abs(num - Math.round(num)) < 1e-6) {
+          return Math.round(num).toLocaleString("th-TH");
+        }
+        return num.toLocaleString("th-TH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 3
+        });
+      }
+
+      /* =====================================================================
+       * 4. FORMULA EVALUATOR ENGINE (W, H, D, T + Math functions)
+       * ===================================================================== */
+      function evaluateFormula(formulaStr, vars) {
+        if (!formulaStr || typeof formulaStr !== "string") return NaN;
+        const trimmed = formulaStr.trim();
+        if (!trimmed) return NaN;
+
+        // Disallow unsafe identifiers while permitting Math.*, W, H, D, T, numbers, operators, ternary
+        const stripped = trimmed
+          .replace(/Math\.(ceil|floor|round|max|min|abs|pow|sqrt)/g, "")
+          .replace(/\b[WHDT]\b/g, "");
+        if (/[a-zA-Z_$]/.test(stripped)) {
+          return NaN;
+        }
+
+        try {
+          const fn = new Function("W", "H", "D", "T", `"use strict"; return (${trimmed});`);
+          const result = fn(Number(vars.W) || 0, Number(vars.H) || 0, Number(vars.D) || 0, Number(vars.T) || 0);
+          if (typeof result !== "number" || !isFinite(result) || result < 0) {
+            return NaN;
+          }
+          return result;
+        } catch (e) {
+          return NaN;
+        }
+      }
+
+      /* =====================================================================
+       * 5. NAVIGATION TABS HANDLER
+       * ===================================================================== */
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+
+          btn.classList.add("active");
+          const targetId = btn.getAttribute("data-tab");
+          const panel = document.getElementById(targetId);
+          if (panel) panel.classList.add("active");
+
+          if (targetId === "tab-materials") {
+            renderPriceChart(appState.selectedChartMaterialId);
+          } else if (targetId === "tab-quotation") {
+            renderQuotationTab();
+          }
+        });
+      });
+
+      /* =====================================================================
+       * 6. TAB 1: CALCULATOR & BOM LOGIC (WITH MATERIAL SLOTS & OVERRIDES)
+       * ===================================================================== */
+      function populateTemplateDropdown() {
+        const sel = document.getElementById("calc-template");
+        const prevVal = sel.value;
+        sel.innerHTML = "";
+
+        if (appState.templates.length === 0) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "-- ยังไม่มีแม่แบบ (กรุณาสร้างในแท็บแม่แบบสูตร) --";
+          sel.appendChild(opt);
+          return;
+        }
+
+        appState.templates.forEach((tpl) => {
+          const opt = document.createElement("option");
+          opt.value = tpl.id;
+          opt.textContent = tpl.name;
+          sel.appendChild(opt);
+        });
+
+        if (prevVal && appState.templates.some((t) => t.id === prevVal)) {
+          sel.value = prevVal;
+        }
+      }
+
+      function initSlotSelectionsForTemplate(tpl, autoSyncT = true) {
+        activeSlotSelections = {};
+        activeLineOverrides = {};
+        lastAutoThicknessSource = "";
+
+        if (!tpl || !Array.isArray(tpl.slots)) return;
+
+        tpl.slots.forEach((slot) => {
+          const validMat = appState.materials.find((m) => m.id === slot.defaultMaterialId) || appState.materials[0];
+          if (validMat) {
+            activeSlotSelections[slot.slotId] = validMat.id;
+          }
+        });
+
+        if (autoSyncT) {
+          syncThicknessFromControllingSlot(tpl, false);
+        }
+      }
+
+      function syncThicknessFromControllingSlot(tpl, showNotify = true) {
+        const hintEl = document.getElementById("calc-t-source-hint");
+        if (!tpl || !Array.isArray(tpl.slots)) {
+          hintEl.innerHTML = "";
+          return;
+        }
+
+        const controllingSlot = tpl.slots.find((s) => s.controlsThickness);
+        if (!controllingSlot) {
+          hintEl.innerHTML = "";
+          return;
+        }
+
+        const selectedMatId = activeSlotSelections[controllingSlot.slotId] || controllingSlot.defaultMaterialId;
+        const mat = appState.materials.find((m) => m.id === selectedMatId);
+
+        if (mat && Number(mat.thickness) > 0) {
+          const tInput = document.getElementById("calc-t");
+          tInput.value = Number(mat.thickness);
+          lastAutoThicknessSource = `${mat.name} (${mat.thickness} ซม.)`;
+          hintEl.innerHTML = `<span class="badge-t-auto">📏 ดึงค่า T = <strong>${mat.thickness} ซม.</strong> อัตโนมัติจาก "${escapeHtml(mat.name)}"</span>`;
+          if (showNotify) {
+            showToast(`อัปเดตความหนาไม้ T = ${mat.thickness} ซม. ตาม "${mat.name}"`, "info");
+          }
+        } else {
+          hintEl.innerHTML = `<span class="helper-text">วัสดุโครงหลักไม่ได้ระบุความหนา (กรอกค่า T เองได้)</span>`;
+        }
+      }
+
+      function renderCalculatorSlotsUI(tpl) {
+        const wrapper = document.getElementById("calc-slots-wrapper");
+        const container = document.getElementById("calc-slots-container");
+
+        if (!tpl || !Array.isArray(tpl.slots) || tpl.slots.length === 0) {
+          wrapper.style.display = "none";
+          container.innerHTML = "";
+          return;
+        }
+
+        wrapper.style.display = "block";
+        container.innerHTML = tpl.slots
+          .map((slot) => {
+            const currentMatId = activeSlotSelections[slot.slotId] || slot.defaultMaterialId;
+            const optionsHtml = appState.materials
+              .map((m) => {
+                const thickTag = Number(m.thickness) > 0 ? ` [หนา ${m.thickness} ซม.]` : "";
+                return `<option value="${m.id}" ${m.id === currentMatId ? "selected" : ""}>${escapeHtml(m.name)}${thickTag} — ${formatCurrency(m.currentPrice)} บ./${escapeHtml(m.unit)}</option>`;
+              })
+              .join("");
+
+            return `
+              <div class="slot-selector-item">
+                <label style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span>${escapeHtml(slot.slotName)} ${slot.controlsThickness ? '<span class="badge" style="background:var(--info-soft); color:var(--info); font-size:10px; padding:1px 6px;">คุมความหนา T</span>' : ""}</span>
+                </label>
+                <select onchange="window.__onSlotChange('${slot.slotId}', this.value)">
+                  ${optionsHtml}
+                </select>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.__onSlotChange = function (slotId, newMatId) {
+        activeSlotSelections[slotId] = newMatId;
+        const tplId = document.getElementById("calc-template").value;
+        const tpl = appState.templates.find((t) => t.id === tplId);
+        if (tpl) {
+          const slot = tpl.slots.find((s) => s.slotId === slotId);
+          if (slot && slot.controlsThickness) {
+            syncThicknessFromControllingSlot(tpl, true);
+          }
+        }
+        renderCalculator();
+      };
+
+      window.__onLineMaterialOverride = function (partIndex, newMatId) {
+        if (!newMatId) {
+          delete activeLineOverrides[partIndex];
+        } else {
+          activeLineOverrides[partIndex] = newMatId;
+        }
+        renderCalculator();
+      };
+
+      document.getElementById("btn-reset-overrides").addEventListener("click", () => {
+        const tplId = document.getElementById("calc-template").value;
+        const tpl = appState.templates.find((t) => t.id === tplId);
+        if (tpl) {
+          initSlotSelectionsForTemplate(tpl, true);
+          renderCalculatorSlotsUI(tpl);
+          renderCalculator();
+          showToast("รีเซ็ตสเปกวัสดุกลับเป็นค่าเริ่มต้นของแม่แบบแล้ว", "info");
+        }
+      });
+
+      function resolvePartMaterial(tpl, part, partIdx) {
+        // 1. Check line-item override first
+        if (activeLineOverrides[partIdx]) {
+          const ovMat = appState.materials.find((m) => m.id === activeLineOverrides[partIdx]);
+          if (ovMat) return { mat: ovMat, sourceType: "override" };
+        }
+        // 2. Check slot selection next
+        if (part.slotId && tpl.slots) {
+          const slotMatId = activeSlotSelections[part.slotId] || tpl.slots.find((s) => s.slotId === part.slotId)?.defaultMaterialId;
+          const slotMat = appState.materials.find((m) => m.id === slotMatId);
+          if (slotMat) {
+            const slotObj = tpl.slots.find((s) => s.slotId === part.slotId);
+            return { mat: slotMat, sourceType: "slot", slotName: slotObj ? slotObj.slotName : "" };
+          }
+        }
+        // 3. Fallback to direct materialId
+        const directMat = appState.materials.find((m) => m.id === part.materialId);
+        return { mat: directMat || null, sourceType: "direct" };
+      }
+
+      function initLaborSelections() {
+        (appState.laborRates || []).forEach((lab) => {
+          if (typeof activeLaborSelections[lab.id] !== "boolean") {
+            activeLaborSelections[lab.id] = Boolean(lab.defaultChecked);
+          }
+        });
+      }
+
+      function computeSingleLaborCost(lab, W, H, materialBaseCost) {
+        const rate = Number(lab.rate) || 0;
+        if (lab.calcType === "fixed") {
+          return rate;
+        }
+        if (lab.calcType === "area_wh") {
+          const areaSqm = (W / 100) * (H / 100);
+          return areaSqm * rate;
+        }
+        if (lab.calcType === "pct_material") {
+          return materialBaseCost * (rate / 100);
+        }
+        return 0;
+      }
+
+      function renderCalculatorLaborChecklist(W, H, materialBaseCost) {
+        const container = document.getElementById("calc-labor-checklist");
+        if (!container) return;
+        const rates = appState.laborRates || [];
+        if (rates.length === 0) {
+          container.innerHTML = `<span class="helper-text">ยังไม่มีรายการค่าแรงกลาง (เพิ่มได้ในแท็บ วัสดุ & กราฟราคา)</span>`;
+          return;
+        }
+
+        container.innerHTML = rates
+          .map((lab) => {
+            const checked = Boolean(activeLaborSelections[lab.id]);
+            const costVal = computeSingleLaborCost(lab, W, H, materialBaseCost);
+            const unitDesc =
+              lab.calcType === "fixed"
+                ? `${formatCurrency(lab.rate)} บ./ชุด`
+                : lab.calcType === "area_wh"
+                ? `${formatCurrency(lab.rate)} บ./ตร.ม.`
+                : `${lab.rate}% ของวัสดุ`;
+
+            return `
+              <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; cursor:pointer; font-weight:400; color:var(--text-primary); margin:0;">
+                <span style="display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" ${checked ? "checked" : ""} onchange="window.__toggleCalcLabor('${lab.id}', this.checked)" style="width:16px; height:16px; accent-color:var(--info);" />
+                  <span>${escapeHtml(lab.name)} <span style="font-size:11px; color:var(--text-muted);">(${unitDesc})</span></span>
+                </span>
+                <strong style="font-size:12.5px; color:${checked ? "var(--info)" : "var(--text-muted)"};">${formatCurrency(costVal)} ฿</strong>
+              </label>
+            `;
+          })
+          .join("");
+      }
+
+      window.__toggleCalcLabor = function (labId, isChecked) {
+        activeLaborSelections[labId] = isChecked;
+        renderCalculator();
+      };
+
+      function computeCurrentBOM() {
+        const tplId = document.getElementById("calc-template").value;
+        const tpl = appState.templates.find((t) => t.id === tplId);
+
+        const W = parseFloat(document.getElementById("calc-w").value) || 0;
+        const H = parseFloat(document.getElementById("calc-h").value) || 0;
+        const D = parseFloat(document.getElementById("calc-d").value) || 0;
+        const T = parseFloat(document.getElementById("calc-t").value) || 0;
+        const wastePct = parseFloat(document.getElementById("calc-waste").value) || 0;
+        const marginPct = parseFloat(document.getElementById("calc-margin").value) || 0;
+
+        if (!tpl) {
+          return { tpl: null, rows: [], materialCost: 0, laborCost: 0, selectedLabors: [], baseCost: 0, netCost: 0, sellPrice: 0, W, H, D, T, wastePct, marginPct };
+        }
+
+        let materialCost = 0;
+        const rows = tpl.parts.map((part, idx) => {
+          const resolved = resolvePartMaterial(tpl, part, idx);
+          const mat = resolved.mat;
+          const qty = evaluateFormula(part.formula, { W, H, D, T });
+          const unitPrice = mat ? Number(mat.currentPrice) || 0 : 0;
+          const validQty = isNaN(qty) ? 0 : qty;
+          const lineTotal = validQty * unitPrice;
+          materialCost += lineTotal;
+
+          return {
+            index: idx + 1,
+            partIdx: idx,
+            partName: part.partName,
+            materialId: mat ? mat.id : "",
+            materialName: mat ? mat.name : "⚠️ ไม่พบวัสดุในคลัง",
+            sourceType: resolved.sourceType,
+            slotName: resolved.slotName || "",
+            unit: mat ? mat.unit : "-",
+            formula: part.formula,
+            qty,
+            unitPrice,
+            lineTotal
+          };
+        });
+
+        let laborCost = 0;
+        const selectedLabors = [];
+        (appState.laborRates || []).forEach((lab) => {
+          if (activeLaborSelections[lab.id]) {
+            const c = computeSingleLaborCost(lab, W, H, materialCost);
+            laborCost += c;
+            selectedLabors.push({ name: lab.name, cost: c });
+          }
+        });
+
+        const baseCost = materialCost + laborCost;
+        const materialWithWaste = materialCost * (1 + wastePct / 100);
+        const netCost = materialWithWaste + laborCost;
+        const sellPrice = netCost * (1 + marginPct / 100);
+
+        return { tpl, rows, materialCost, laborCost, selectedLabors, baseCost, netCost, sellPrice, W, H, D, T, wastePct, marginPct };
+      }
+
+      function renderCalculator() {
+        const selTpl = document.getElementById("calc-template");
+        if (selTpl.options.length === 0) {
+          populateTemplateDropdown();
+        }
+        const tplId = selTpl.value;
+        const tpl = appState.templates.find((t) => t.id === tplId);
+
+        // Show Template Preview Box (Image + Description)
+        const previewBox = document.getElementById("calc-template-preview-box");
+        const previewImg = document.getElementById("calc-template-preview-img");
+        if (tpl && (tpl.imageDataUrl || tpl.description)) {
+          previewBox.style.display = "flex";
+          document.getElementById("calc-template-preview-title").textContent = tpl.name;
+          document.getElementById("calc-template-preview-desc").textContent = tpl.description || "";
+          if (tpl.imageDataUrl) {
+            previewImg.src = tpl.imageDataUrl;
+            previewImg.style.display = "block";
+          } else {
+            previewImg.style.display = "none";
+          }
+        } else {
+          previewBox.style.display = "none";
+        }
+
+        // Ensure slots UI matches active template
+        if (tpl && Object.keys(activeSlotSelections).length === 0 && tpl.slots && tpl.slots.length > 0) {
+          initSlotSelectionsForTemplate(tpl, true);
+        }
+        renderCalculatorSlotsUI(tpl);
+        initLaborSelections();
+
+        const data = computeCurrentBOM();
+        renderCalculatorLaborChecklist(data.W, data.H, data.materialCost);
+
+        document.getElementById("calc-template-desc").textContent = data.tpl
+          ? `${data.W} × ${data.H} × ${data.D} ซม. (T=${data.T})`
+          : "ไม่มีแม่แบบ";
+
+        document.getElementById("kpi-base-cost").textContent = `${formatCurrency(data.baseCost)} ฿`;
+        document.getElementById("kpi-base-breakdown").textContent = `วัสดุ ${formatCurrency(data.materialCost)} + ค่าแรง ${formatCurrency(data.laborCost)}`;
+        document.getElementById("kpi-net-cost").textContent = `${formatCurrency(data.netCost)} ฿`;
+        document.getElementById("kpi-waste-detail").textContent = `เผื่อเสียวัสดุ ${data.wastePct}% (+${formatCurrency(data.materialCost * (data.wastePct / 100))} ฿)`;
+        document.getElementById("kpi-sell-price").textContent = `${formatCurrency(data.sellPrice)} ฿`;
+        document.getElementById("kpi-margin-detail").textContent = `บวกกำไร ${data.marginPct}% (+${formatCurrency(data.sellPrice - data.netCost)} ฿)`;
+        document.getElementById("bom-items-count").textContent = `${data.rows.length} ชิ้นส่วน`;
+
+        const tbody = document.getElementById("bom-table-body");
+        tbody.innerHTML = "";
+
+        if (!data.tpl || data.rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center" style="padding:20px; color:var(--text-muted);">กรุณาเลือกแม่แบบเฟอร์นิเจอร์</td></tr>`;
+          renderSavedQuotes();
+          return;
+        }
+
+        data.rows.forEach((row) => {
+          const matOptions = appState.materials
+            .map((m) => `<option value="${m.id}" ${m.id === row.materialId ? "selected" : ""}>${escapeHtml(m.name)}</option>`)
+            .join("");
+
+          const sourceTag =
+            row.sourceType === "override"
+              ? `<div style="font-size:11px; color:var(--accent); font-weight:600;">✏️ เปลี่ยนเฉพาะชิ้นนี้</div>`
+              : row.sourceType === "slot"
+              ? `<div style="font-size:11px; color:var(--info);">กลุ่ม: ${escapeHtml(row.slotName)}</div>`
+              : `<div style="font-size:11px; color:var(--text-muted);">วัสดุคงที่ตามสูตร</div>`;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${row.index}</td>
+            <td><strong>${escapeHtml(row.partName)}</strong></td>
+            <td>
+              <select class="override-select" onchange="window.__onLineMaterialOverride(${row.partIdx}, this.value)">
+                ${matOptions}
+              </select>
+              ${sourceTag}
+            </td>
+            <td><span class="formula-code">${escapeHtml(row.formula)}</span></td>
+            <td class="text-right"><strong>${formatQty(row.qty)}</strong> ${escapeHtml(row.unit)}</td>
+            <td class="text-right">${formatCurrency(row.unitPrice)}</td>
+            <td class="text-right"><strong>${formatCurrency(row.lineTotal)}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Total Footer Row
+        const trMatTotal = document.createElement("tr");
+        trMatTotal.style.background = "#FAF7F2";
+        trMatTotal.innerHTML = `
+          <td colspan="6" class="text-right"><strong>รวมค่าวัสดุตามสูตร:</strong></td>
+          <td class="text-right"><strong>${formatCurrency(data.materialCost)} ฿</strong></td>
+        `;
+        tbody.appendChild(trMatTotal);
+
+        if (data.laborCost > 0) {
+          const trLaborTotal = document.createElement("tr");
+          trLaborTotal.style.background = "#F4F9FE";
+          trLaborTotal.innerHTML = `
+            <td colspan="6" class="text-right" style="color:var(--info);"><strong>รวมค่าแรงช่างกลางที่เลือก (${data.selectedLabors.length} รายการ):</strong></td>
+            <td class="text-right" style="color:var(--info);"><strong>+${formatCurrency(data.laborCost)} ฿</strong></td>
+          `;
+          tbody.appendChild(trLaborTotal);
+        }
+
+        const trTotal = document.createElement("tr");
+        trTotal.style.background = "var(--bg-sub)";
+        trTotal.innerHTML = `
+          <td colspan="6" class="text-right"><strong>รวมต้นทุนวัสดุ + ค่าแรงทั้งหมด (ก่อนเผื่อสูญเสีย):</strong></td>
+          <td class="text-right"><strong style="color:var(--accent); font-size:15px;">${formatCurrency(data.baseCost)} ฿</strong></td>
+        `;
+        tbody.appendChild(trTotal);
+
+        renderSavedQuotes();
+      }
+
+      // Calculator input listeners
+      document.getElementById("calc-template").addEventListener("change", (e) => {
+        const tpl = appState.templates.find((t) => t.id === e.target.value);
+        initSlotSelectionsForTemplate(tpl, true);
+        renderCalculator();
+      });
+
+      ["calc-w", "calc-h", "calc-d", "calc-t", "calc-waste", "calc-margin"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderCalculator);
+      });
+
+      // Add Current Calculated Item to Quotation
+      document.getElementById("btn-add-to-qt").addEventListener("click", () => {
+        const data = computeCurrentBOM();
+        if (!data.tpl) {
+          showToast("กรุณาเลือกแม่แบบเฟอร์นิเจอร์ก่อนเพิ่มลงใบเสนอราคา", "error");
+          return;
+        }
+
+        const customLabel = document.getElementById("calc-project-name").value.trim();
+        const itemQty = Math.max(1, parseInt(document.getElementById("calc-item-qty").value, 10) || 1);
+
+        const specLines = (data.tpl.slots || [])
+          .map((s) => {
+            const mId = activeSlotSelections[s.slotId] || s.defaultMaterialId;
+            const m = appState.materials.find((x) => x.id === mId);
+            return m ? `${s.slotName}: ${m.name}` : "";
+          })
+          .filter(Boolean);
+
+        const title = customLabel && customLabel !== "งานสั่งทำตัวอย่าง #01" ? customLabel : data.tpl.name;
+        const description = `ขนาด กว้าง ${data.W} × สูง ${data.H} × ลึก ${data.D} ซม. (หนาไม้ ${data.T} ซม.)` +
+          (specLines.length > 0 ? `\nสเปกวัสดุ: ${specLines.join(" / ")}` : "");
+
+        appState.activeQuotation.items.push({
+          id: "qti_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+          title,
+          description,
+          qty: itemQty,
+          unitCost: Math.round(data.netCost * 100) / 100,
+          unitPrice: Math.round(data.sellPrice * 100) / 100
+        });
+
+        saveState();
+        updateQuotationBadge();
+        showToast(`เพิ่ม "${title}" (${itemQty} ชุด) ลงใบเสนอราคาแล้ว!`, "success");
+      });
+
+      // Save Quote
+      document.getElementById("btn-save-quote").addEventListener("click", () => {
+        const data = computeCurrentBOM();
+        if (!data.tpl) {
+          showToast("กรุณาเลือกแม่แบบเฟอร์นิเจอร์ก่อนบันทึก", "error");
+          return;
+        }
+        const projectName = document.getElementById("calc-project-name").value.trim() || "ไม่ระบุชื่อโปรเจกต์";
+
+        // Capture chosen main material summary
+        const specSummary = (data.tpl.slots || [])
+          .map((s) => {
+            const mId = activeSlotSelections[s.slotId] || s.defaultMaterialId;
+            const m = appState.materials.find((x) => x.id === mId);
+            return m ? `${s.slotName}: ${m.name}` : "";
+          })
+          .filter(Boolean)
+          .join(" | ");
+
+        const quote = {
+          id: "q_" + Date.now(),
+          date: new Date().toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" }),
+          projectName,
+          templateName: data.tpl.name,
+          specSummary,
+          dimensions: `${data.W}×${data.H}×${data.D} ซม. (T=${data.T})`,
+          netCost: data.netCost,
+          sellPrice: data.sellPrice
+        };
+        appState.savedQuotes.unshift(quote);
+        saveState();
+        renderSavedQuotes();
+        showToast("บันทึกใบถอดวัสดุเรียบร้อยแล้ว", "success");
+      });
+
+      function renderSavedQuotes() {
+        const container = document.getElementById("saved-quotes-list");
+        document.getElementById("saved-quotes-count").textContent = `${appState.savedQuotes.length} รายการ`;
+
+        if (appState.savedQuotes.length === 0) {
+          container.innerHTML = `<p class="helper-text text-center" style="padding:12px 0;">ยังไม่มีประวัติใบถอดวัสดุที่บันทึกไว้</p>`;
+          return;
+        }
+
+        container.innerHTML = appState.savedQuotes
+          .map(
+            (q) => `
+          <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; margin-bottom:8px; background:#FFFDFB; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:700; font-size:14px;">${escapeHtml(q.projectName)}</div>
+              <div style="font-size:12px; color:var(--text-secondary);">
+                ${escapeHtml(q.templateName)} (${escapeHtml(q.dimensions)}) • ${escapeHtml(q.date)}
+              </div>
+              ${q.specSummary ? `<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHtml(q.specSummary)}</div>` : ""}
+              <div style="font-size:12px; margin-top:3px;">
+                ต้นทุน: <strong>${formatCurrency(q.netCost)} ฿</strong> | เสนอขาย: <strong style="color:var(--success);">${formatCurrency(q.sellPrice)} ฿</strong>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="window.__deleteQuote('${q.id}')">ลบ</button>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      window.__deleteQuote = function (id) {
+        appState.savedQuotes = appState.savedQuotes.filter((q) => q.id !== id);
+        saveState();
+        renderSavedQuotes();
+        showToast("ลบประวัติใบถอดวัสดุแล้ว", "info");
+      };
+
+      // Copy Summary for LINE / Chat
+      document.getElementById("btn-copy-line").addEventListener("click", () => {
+        const data = computeCurrentBOM();
+        if (!data.tpl) return;
+        const projectName = document.getElementById("calc-project-name").value.trim() || "รายการประเมินราคา";
+
+        let lines = [
+          `📐 ใบถอดวัสดุเฟอร์นิเจอร์: ${projectName}`,
+          `ชนิด: ${data.tpl.name}`,
+          `ขนาด: กว้าง ${data.W} x สูง ${data.H} x ลึก ${data.D} ซม. (หนาไม้ T = ${data.T} ซม.)`
+        ];
+
+        if (data.tpl.slots && data.tpl.slots.length > 0) {
+          lines.push(`สเปกวัสดุหลัก:`);
+          data.tpl.slots.forEach((s) => {
+            const mId = activeSlotSelections[s.slotId] || s.defaultMaterialId;
+            const m = appState.materials.find((x) => x.id === mId);
+            if (m) lines.push(`  - ${s.slotName}: ${m.name}`);
+          });
+        }
+
+        lines.push(`-------------------------`);
+        data.rows.forEach((r) => {
+          lines.push(`• ${r.partName} [${r.materialName}]: ${formatQty(r.qty)} ${r.unit} (${formatCurrency(r.lineTotal)} บ.)`);
+        });
+        lines.push(`-------------------------`);
+        lines.push(`ต้นทุนวัสดุตามสูตร: ${formatCurrency(data.baseCost)} บาท`);
+        lines.push(`ต้นทุนสุทธิ (+เผื่อเสีย ${data.wastePct}%): ${formatCurrency(data.netCost)} บาท`);
+        lines.push(`ราคาเสนอขายแนะนำ (+${data.marginPct}%): ${formatCurrency(data.sellPrice)} บาท`);
+
+        const text = lines.join("\n");
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("คัดลอกสรุปรายการเรียบร้อย พร้อมวางใน LINE!", "success");
+        } catch (e) {
+          showToast("ไม่สามารถคัดลอกอัตโนมัติได้", "error");
+        }
+        document.body.removeChild(ta);
+      });
+
+      /* =====================================================================
+       * 6.5 TAB 1.5: PROJECT QUOTATION BUILDER & A4 PDF PRINT
+       * ===================================================================== */
+      function updateQuotationBadge() {
+        const count = (appState.activeQuotation?.items || []).length;
+        const badgeEl = document.getElementById("nav-qt-count");
+        if (badgeEl) badgeEl.textContent = count;
+      }
+
+      function initQuotationFormFields() {
+        const qt = appState.activeQuotation;
+        document.getElementById("qt-project-title").value = qt.projectTitle || "";
+        document.getElementById("qt-shop-name").value = qt.shopName || "";
+        document.getElementById("qt-shop-info").value = qt.shopInfo || "";
+        document.getElementById("qt-cust-name").value = qt.custName || "";
+        document.getElementById("qt-cust-info").value = qt.custInfo || "";
+        document.getElementById("qt-doc-no").value = qt.docNo || "";
+        document.getElementById("qt-doc-date").value = qt.docDate || new Date().toISOString().slice(0, 10);
+        document.getElementById("qt-valid-days").value = qt.validDays ?? 15;
+        document.getElementById("qt-vat-mode").value = qt.vatMode || "none";
+        document.getElementById("qt-discount").value = qt.discount ?? 0;
+        document.getElementById("qt-deposit-pct").value = qt.depositPct ?? 50;
+        document.getElementById("qt-terms").value = qt.terms || "";
+        document.getElementById("qt-watermark-enabled").checked = Boolean(qt.watermarkEnabled);
+        document.getElementById("qt-watermark-text").value = qt.watermarkText || "ฉบับร่าง / DRAFT";
+        document.getElementById("qt-watermark-input-wrap").style.display = qt.watermarkEnabled ? "block" : "none";
+
+        const hasLogo = Boolean(qt.logoDataUrl);
+        document.getElementById("btn-qt-remove-logo").style.display = hasLogo ? "inline-flex" : "none";
+        document.getElementById("qt-logo-admin-preview").style.display = hasLogo ? "block" : "none";
+        if (hasLogo) {
+          document.getElementById("qt-logo-admin-img").src = qt.logoDataUrl;
+        }
+      }
+
+      function syncQuotationHeaderFromInputs() {
+        const qt = appState.activeQuotation;
+        qt.projectTitle = document.getElementById("qt-project-title").value;
+        qt.shopName = document.getElementById("qt-shop-name").value;
+        qt.shopInfo = document.getElementById("qt-shop-info").value;
+        qt.custName = document.getElementById("qt-cust-name").value;
+        qt.custInfo = document.getElementById("qt-cust-info").value;
+        qt.docNo = document.getElementById("qt-doc-no").value;
+        qt.docDate = document.getElementById("qt-doc-date").value;
+        qt.validDays = parseInt(document.getElementById("qt-valid-days").value, 10) || 15;
+        qt.vatMode = document.getElementById("qt-vat-mode").value;
+        qt.discount = Math.max(0, parseFloat(document.getElementById("qt-discount").value) || 0);
+        qt.depositPct = Math.min(100, Math.max(0, parseFloat(document.getElementById("qt-deposit-pct").value) || 0));
+        qt.terms = document.getElementById("qt-terms").value;
+        qt.watermarkEnabled = document.getElementById("qt-watermark-enabled").checked;
+        qt.watermarkText = document.getElementById("qt-watermark-text").value;
+        document.getElementById("qt-watermark-input-wrap").style.display = qt.watermarkEnabled ? "block" : "none";
+        saveState();
+        renderQuotationPreviewOnly();
+      }
+
+      [
+        "qt-project-title",
+        "qt-shop-name",
+        "qt-shop-info",
+        "qt-cust-name",
+        "qt-cust-info",
+        "qt-doc-no",
+        "qt-doc-date",
+        "qt-valid-days",
+        "qt-vat-mode",
+        "qt-discount",
+        "qt-deposit-pct",
+        "qt-terms",
+        "qt-watermark-text"
+      ].forEach((id) => {
+        document.getElementById(id).addEventListener("input", syncQuotationHeaderFromInputs);
+      });
+
+      document.getElementById("qt-watermark-enabled").addEventListener("change", syncQuotationHeaderFromInputs);
+
+      window.__setQtWatermarkPreset = function (text) {
+        document.getElementById("qt-watermark-text").value = text;
+        syncQuotationHeaderFromInputs();
+      };
+
+      // Handle Company Logo Image Upload (auto-resize via canvas so LocalStorage stays lightweight)
+      document.getElementById("qt-logo-file").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            const maxW = 360;
+            const maxH = 180;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW || h > maxH) {
+              const ratio = Math.min(maxW / w, maxH / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const offCanvas = document.createElement("canvas");
+            offCanvas.width = w;
+            offCanvas.height = h;
+            const ctx = offCanvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const resizedDataUrl = offCanvas.toDataURL("image/png");
+
+            appState.activeQuotation.logoDataUrl = resizedDataUrl;
+            saveState();
+            initQuotationFormFields();
+            renderQuotationPreviewOnly();
+            showToast("อัปโหลดตราบริษัทเรียบร้อยแล้ว", "success");
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-qt-remove-logo").addEventListener("click", () => {
+        appState.activeQuotation.logoDataUrl = "";
+        saveState();
+        initQuotationFormFields();
+        renderQuotationPreviewOnly();
+        showToast("ลบตราบริษัทออกแล้ว", "info");
+      });
+
+      function renderQuotationTab() {
+        initQuotationFormFields();
+        renderSavedQuotationProjectsList();
+        renderQuotationPreviewOnly();
+      }
+
+      function computeQuotationGrandTotal(qt) {
+        let sub = 0;
+        (qt.items || []).forEach((it) => {
+          sub += (Math.max(1, Number(it.qty) || 1)) * (Number(it.unitPrice) || 0);
+        });
+        const disc = Math.min(sub, Math.max(0, Number(qt.discount) || 0));
+        const afterDisc = Math.max(0, sub - disc);
+        return qt.vatMode === "exclude" ? afterDisc * 1.07 : afterDisc;
+      }
+
+      function renderSavedQuotationProjectsList() {
+        const container = document.getElementById("qt-saved-projects-list");
+        if (!container) return;
+        const list = appState.savedQuotations || [];
+        if (list.length === 0) {
+          container.innerHTML = `<p class="helper-text text-center" style="margin:6px 0;">ยังไม่มีใบเสนอราคาโปรเจกต์ที่บันทึกไว้ (ตั้งชื่อด้านบนแล้วกด "💾 เซฟโปรเจกต์")</p>`;
+          return;
+        }
+
+        const currentProjId = appState.activeQuotation.projectId;
+        container.innerHTML = list
+          .map((proj) => {
+            const isActive = proj.projectId === currentProjId;
+            const totalAmt = computeQuotationGrandTotal(proj);
+            return `
+              <div style="border:1px solid ${isActive ? "var(--info)" : "var(--border)"}; background:${isActive ? "#EDF5FD" : "#FFFFFF"}; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:700; font-size:13.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    ${isActive ? "🟢 " : ""}${escapeHtml(proj.projectTitle || proj.custName || "ไม่ระบุชื่อโปรเจกต์")}
+                  </div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">
+                    ${escapeHtml(proj.docNo || "-")} • ${(proj.items || []).length} รายการ • <strong>${formatCurrency(totalAmt)} ฿</strong>
+                  </div>
+                  <div style="font-size:10.5px; color:var(--text-muted);">อัปเดต: ${escapeHtml(proj.updatedAt || "-")}</div>
+                </div>
+                <div class="btn-group" style="flex-shrink:0;">
+                  <button type="button" class="btn btn-sm btn-info" style="padding:4px 9px; min-height:28px;" onclick="window.__loadQuotationProject('${proj.projectId}')">เปิดแก้</button>
+                  <button type="button" class="btn btn-sm btn-danger" style="padding:4px 8px; min-height:28px;" onclick="window.__deleteQuotationProject('${proj.projectId}')">ลบ</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("btn-qt-save-project").addEventListener("click", () => {
+        const titleInput = document.getElementById("qt-project-title").value.trim();
+        const projTitle = titleInput || appState.activeQuotation.custName || "โปรเจกต์ใบเสนอราคา";
+        appState.activeQuotation.projectTitle = projTitle;
+        if (!appState.activeQuotation.projectId) {
+          appState.activeQuotation.projectId = "qtp_" + Date.now();
+        }
+
+        const snapshot = JSON.parse(JSON.stringify(appState.activeQuotation));
+        snapshot.updatedAt = new Date().toLocaleString("th-TH", {
+          day: "2-digit",
+          month: "short",
+          year: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+
+        const existingIdx = appState.savedQuotations.findIndex((p) => p.projectId === snapshot.projectId);
+        if (existingIdx !== -1) {
+          appState.savedQuotations[existingIdx] = snapshot;
+        } else {
+          appState.savedQuotations.unshift(snapshot);
+        }
+
+        saveState();
+        renderSavedQuotationProjectsList();
+        showToast(`บันทึกใบเสนอราคาโปรเจกต์ "${projTitle}" เรียบร้อยแล้ว`, "success");
+      });
+
+      document.getElementById("btn-qt-new-project").addEventListener("click", () => {
+        const keepShopName = appState.activeQuotation.shopName;
+        const keepShopInfo = appState.activeQuotation.shopInfo;
+        const keepLogo = appState.activeQuotation.logoDataUrl;
+        const keepTerms = appState.activeQuotation.terms;
+
+        const nextSeq = String((appState.savedQuotations || []).length + 1).padStart(3, "0");
+        appState.activeQuotation = {
+          projectId: "qtp_" + Date.now(),
+          projectTitle: "โปรเจกต์ใหม่ #" + nextSeq,
+          logoDataUrl: keepLogo || "",
+          shopName: keepShopName || "โรงงานเฟอร์นิเจอร์และงานบิลท์อิน",
+          shopInfo: keepShopInfo || "",
+          custName: "คุณลูกค้า",
+          custInfo: "",
+          docNo: "QT-" + new Date().toISOString().slice(0, 7).replace("-", "") + "-" + nextSeq,
+          docDate: new Date().toISOString().slice(0, 10),
+          validDays: 15,
+          vatMode: "none",
+          discount: 0,
+          depositPct: 50,
+          terms: keepTerms || "",
+          watermarkEnabled: false,
+          watermarkText: "ฉบับร่าง / DRAFT",
+          items: []
+        };
+
+        saveState();
+        renderQuotationTab();
+        showToast("สร้างหน้าใบเสนอราคาโปรเจกต์ใหม่พร้อมใช้งานแล้ว", "info");
+      });
+
+      window.__loadQuotationProject = function (projectId) {
+        const found = (appState.savedQuotations || []).find((p) => p.projectId === projectId);
+        if (!found) return;
+        appState.activeQuotation = JSON.parse(JSON.stringify(found));
+        saveState();
+        renderQuotationTab();
+        showToast(`เปิดโปรเจกต์ "${found.projectTitle}" เรียบร้อยแล้ว`, "success");
+      };
+
+      window.__deleteQuotationProject = function (projectId) {
+        showConfirm("ลบใบเสนอราคาโปรเจกต์", "ต้องการลบใบเสนอราคาโปรเจกต์ที่บันทึกไว้นี้ใช่หรือไม่?", () => {
+          appState.savedQuotations = (appState.savedQuotations || []).filter((p) => p.projectId !== projectId);
+          if (appState.activeQuotation.projectId === projectId) {
+            appState.activeQuotation.projectId = "";
+          }
+          saveState();
+          renderSavedQuotationProjectsList();
+          showToast("ลบใบเสนอราคาโปรเจกต์แล้ว", "info");
+        });
+      };
+
+      function renderQuotationPreviewOnly() {
+        const qt = appState.activeQuotation;
+        updateQuotationBadge();
+
+        // Logo & Header
+        const viewLogo = document.getElementById("view-qt-logo");
+        if (qt.logoDataUrl) {
+          viewLogo.src = qt.logoDataUrl;
+          viewLogo.style.display = "block";
+        } else {
+          viewLogo.style.display = "none";
+        }
+
+        document.getElementById("view-qt-shop-name").textContent = qt.shopName || "โรงงานเฟอร์นิเจอร์และงานบิลท์อิน";
+        document.getElementById("view-qt-shop-info").textContent = qt.shopInfo || "";
+        document.getElementById("view-qt-doc-no").textContent = qt.docNo || "-";
+        document.getElementById("view-qt-doc-date").textContent = qt.docDate || "-";
+        document.getElementById("view-qt-valid-days").textContent = qt.validDays || 15;
+        document.getElementById("view-qt-cust-name").textContent = qt.custName || "-";
+        document.getElementById("view-qt-cust-info").textContent = qt.custInfo || "";
+        document.getElementById("view-qt-terms").textContent = qt.terms || "-";
+
+        // Watermark
+        const wmWrap = document.getElementById("view-qt-watermark-wrap");
+        if (qt.watermarkEnabled && (qt.watermarkText || "").trim()) {
+          wmWrap.style.display = "flex";
+          document.getElementById("view-qt-watermark-text").textContent = qt.watermarkText;
+        } else {
+          wmWrap.style.display = "none";
+        }
+
+        // Items Table
+        const tbody = document.getElementById("qt-items-tbody");
+        tbody.innerHTML = "";
+        const items = qt.items || [];
+
+        if (items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:24px; color:var(--text-muted);">ยังไม่มีรายการในใบเสนอราคา (ไปที่แท็บ "📐 คำนวณราคา" แล้วกด "📄 เพิ่มลงใบเสนอราคา" หรือกด "+ เพิ่มค่าขนส่ง/ติดตั้ง")</td></tr>`;
+        }
+
+        let subtotal = 0;
+        let totalInternalCost = 0;
+
+        items.forEach((item, idx) => {
+          const qty = Math.max(1, Number(item.qty) || 1);
+          const unitPrice = Number(item.unitPrice) || 0;
+          const unitCost = Number(item.unitCost) || 0;
+          const lineTotal = qty * unitPrice;
+          subtotal += lineTotal;
+          totalInternalCost += qty * unitCost;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="text-center">${idx + 1}</td>
+            <td>
+              <input type="text" class="qt-inline-input" style="font-weight:700; margin-bottom:4px;" value="${escapeHtml(item.title)}" onchange="window.__updateQtItem(${idx}, 'title', this.value)" />
+              <textarea class="qt-inline-input" rows="2" style="font-size:12px; color:var(--text-secondary);" onchange="window.__updateQtItem(${idx}, 'description', this.value)">${escapeHtml(item.description || "")}</textarea>
+            </td>
+            <td class="text-center">
+              <input type="number" class="qt-inline-input text-center" min="1" step="1" value="${qty}" onchange="window.__updateQtItem(${idx}, 'qty', this.value)" />
+            </td>
+            <td class="text-right">
+              <input type="number" class="qt-inline-input text-right" min="0" step="10" value="${unitPrice}" onchange="window.__updateQtItem(${idx}, 'unitPrice', this.value)" />
+            </td>
+            <td class="text-right"><strong>${formatCurrency(lineTotal)}</strong></td>
+            <td class="no-print text-center">
+              <button type="button" class="btn btn-sm btn-danger" style="padding:3px 7px; min-height:26px;" onclick="window.__removeQtItem(${idx})">✕</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const discount = Math.min(subtotal, Math.max(0, Number(qt.discount) || 0));
+        const afterDisc = Math.max(0, subtotal - discount);
+        let vatAmount = 0;
+        let grandTotal = afterDisc;
+        let preVatRev = afterDisc;
+
+        const rowDisc = document.getElementById("qt-row-discount");
+        const rowAfterDisc = document.getElementById("qt-row-after-disc");
+        const rowVat = document.getElementById("qt-row-vat");
+
+        if (discount > 0) {
+          rowDisc.style.display = "table-row";
+          rowAfterDisc.style.display = "table-row";
+          document.getElementById("qt-sum-discount").textContent = "-" + formatCurrency(discount);
+          document.getElementById("qt-sum-after-disc").textContent = formatCurrency(afterDisc);
+        } else {
+          rowDisc.style.display = "none";
+          rowAfterDisc.style.display = "none";
+        }
+
+        if (qt.vatMode === "exclude") {
+          vatAmount = afterDisc * 0.07;
+          grandTotal = afterDisc + vatAmount;
+          preVatRev = afterDisc;
+          rowVat.style.display = "table-row";
+          document.getElementById("qt-vat-label").textContent = "ภาษีมูลค่าเพิ่ม 7%";
+          document.getElementById("qt-sum-vat").textContent = formatCurrency(vatAmount);
+        } else if (qt.vatMode === "include") {
+          preVatRev = afterDisc / 1.07;
+          vatAmount = afterDisc - preVatRev;
+          grandTotal = afterDisc;
+          rowVat.style.display = "table-row";
+          document.getElementById("qt-vat-label").textContent = "ภาษีมูลค่าเพิ่ม 7% (รวมในยอดแล้ว)";
+          document.getElementById("qt-sum-vat").textContent = formatCurrency(vatAmount);
+        } else {
+          rowVat.style.display = "none";
+        }
+
+        document.getElementById("qt-sum-subtotal").textContent = formatCurrency(subtotal);
+        document.getElementById("qt-sum-grand").textContent = formatCurrency(grandTotal);
+
+        const depositPct = Math.min(100, Math.max(0, Number(qt.depositPct) || 0));
+        const depositAmt = grandTotal * (depositPct / 100);
+        const remainAmt = grandTotal - depositAmt;
+        document.getElementById("view-qt-deposit-note").textContent =
+          `เงื่อนไขมัดจำสั่งผลิต ${depositPct}% = ${formatCurrency(depositAmt)} บาท | ชำระส่วนที่เหลือวันส่งมอบ = ${formatCurrency(remainAmt)} บาท`;
+
+        // Internal Profit Summary
+        const profit = preVatRev - totalInternalCost;
+        const marginPct = preVatRev > 0 ? (profit / preVatRev) * 100 : 0;
+        document.getElementById("qt-internal-cost").textContent = `${formatCurrency(totalInternalCost)} ฿`;
+        document.getElementById("qt-internal-rev").textContent = `${formatCurrency(preVatRev)} ฿`;
+        document.getElementById("qt-internal-profit").textContent = `${formatCurrency(profit)} ฿ (${marginPct.toFixed(1)}%)`;
+      }
+
+      window.__updateQtItem = function (idx, field, val) {
+        const item = appState.activeQuotation.items[idx];
+        if (!item) return;
+        if (field === "qty") {
+          item.qty = Math.max(1, parseInt(val, 10) || 1);
+        } else if (field === "unitPrice") {
+          item.unitPrice = Math.max(0, parseFloat(val) || 0);
+        } else {
+          item[field] = val;
+        }
+        saveState();
+        renderQuotationPreviewOnly();
+        renderSavedQuotationProjectsList();
+      };
+
+      window.__removeQtItem = function (idx) {
+        appState.activeQuotation.items.splice(idx, 1);
+        saveState();
+        renderQuotationPreviewOnly();
+        renderSavedQuotationProjectsList();
+        showToast("ลบรายการออกจากใบเสนอราคาแล้ว", "info");
+      };
+
+      document.getElementById("btn-qt-add-custom").addEventListener("click", () => {
+        appState.activeQuotation.items.push({
+          id: "qti_custom_" + Date.now(),
+          title: "ค่าขนส่งและติดตั้งหน้างาน",
+          description: "บริการจัดส่งและประกอบติดตั้งพร้อมเก็บงานหน้างาน",
+          qty: 1,
+          unitCost: 1000,
+          unitPrice: 1500
+        });
+        saveState();
+        renderQuotationPreviewOnly();
+        renderSavedQuotationProjectsList();
+        showToast("เพิ่มรายการค่าขนส่ง/ติดตั้งแล้ว", "success");
+      });
+
+      document.getElementById("btn-qt-clear").addEventListener("click", () => {
+        showConfirm("ล้างรายการในใบเสนอราคา", "ต้องการลบรายการสินค้าทั้งหมดในหน้าใบเสนอราคาปัจจุบันใช่หรือไม่?", () => {
+          appState.activeQuotation.items = [];
+          saveState();
+          renderQuotationPreviewOnly();
+          renderSavedQuotationProjectsList();
+          showToast("ล้างรายการในใบเสนอราคาแล้ว", "info");
+        });
+      });
+
+      document.getElementById("btn-qt-print").addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("btn-qt-copy-text").addEventListener("click", () => {
+        const qt = appState.activeQuotation;
+        const grand = computeQuotationGrandTotal(qt);
+        const lines = [
+          `📄 ใบเสนอราคาเลขที่: ${qt.docNo || "-"}`,
+          `เรียน: ${qt.custName || "-"}`,
+          `-------------------------`
+        ];
+        (qt.items || []).forEach((it, i) => {
+          lines.push(`${i + 1}. ${it.title} (${it.qty} ชุด) = ${formatCurrency(it.qty * it.unitPrice)} บาท`);
+        });
+        lines.push(`-------------------------`);
+        lines.push(`ยอดรวมสุทธิทั้งสิ้น: ${formatCurrency(grand)} บาท`);
+        lines.push(`เสนอโดย: ${qt.shopName || "-"}`);
+
+        const ta = document.createElement("textarea");
+        ta.value = lines.join("\n");
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("คัดลอกสรุปใบเสนอราคาส่ง LINE เรียบร้อยแล้ว!", "success");
+        } catch (e) {
+          showToast("ไม่สามารถคัดลอกอัตโนมัติได้", "error");
+        }
+        document.body.removeChild(ta);
+      });
+
+      /* =====================================================================
+       * 7. TAB 2: FURNITURE TEMPLATES & FORMULA BUILDER
+       * ===================================================================== */
+      let editingSlots = [];
+      let editingParts = [];
+      let editingTemplateImageDataUrl = "";
+
+      function renderTemplatesList() {
+        const container = document.getElementById("template-list-container");
+        if (!container) return;
+
+        if (appState.templates.length === 0) {
+          container.innerHTML = `<p class="helper-text text-center" style="padding:16px 0;">ยังไม่มีแม่แบบเฟอร์นิเจอร์ กด "+ สร้างแม่แบบใหม่"</p>`;
+          return;
+        }
+
+        const currentEditId = document.getElementById("edit-template-id").value;
+        container.innerHTML = appState.templates
+          .map((tpl) => {
+            const isEditing = tpl.id === currentEditId;
+            const thumbHtml = tpl.imageDataUrl
+              ? `<img src="${tpl.imageDataUrl}" class="tpl-thumb" alt="${escapeHtml(tpl.name)}" />`
+              : `<div class="tpl-thumb" style="display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--text-muted);">🪑</div>`;
+
+            return `
+              <div style="border:1px solid ${isEditing ? "var(--accent)" : "var(--border)"}; background:${isEditing ? "#FFF9F4" : "#FFFDFB"}; border-radius:var(--radius-md); padding:10px; margin-bottom:10px; display:flex; gap:10px; align-items:flex-start;">
+                ${thumbHtml}
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:14.5px; color:var(--text-primary);">${escapeHtml(tpl.name)}</div>
+                  <div style="font-size:12px; color:var(--text-secondary); margin:2px 0 6px;">${escapeHtml(tpl.description || "ไม่มีคำอธิบาย")}</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+                    กลุ่มวัสดุ: ${(tpl.slots || []).length} ช่อง • ชิ้นส่วน: ${(tpl.parts || []).length} รายการ
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="window.__editTemplate('${tpl.id}')">✏️ แก้ไข</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="window.__deleteTemplate('${tpl.id}')">ลบ</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.__editTemplate = function (id) {
+        const tpl = appState.templates.find((t) => t.id === id);
+        if (tpl) loadTemplateIntoEditor(tpl);
+      };
+
+      window.__deleteTemplate = function (id) {
+        showConfirm("ลบแม่แบบเฟอร์นิเจอร์", "ต้องการลบแม่แบบเฟอร์นิเจอร์นี้ใช่หรือไม่?", () => {
+          appState.templates = appState.templates.filter((t) => t.id !== id);
+          saveState();
+          renderTemplatesList();
+          populateTemplateDropdown();
+          loadTemplateIntoEditor(appState.templates[0] || null);
+          renderCalculator();
+          showToast("ลบแม่แบบเฟอร์นิเจอร์แล้ว", "info");
+        });
+      };
+
+      function loadTemplateIntoEditor(tpl) {
+        document.getElementById("formula-test-box").style.display = "none";
+        if (!tpl) {
+          document.getElementById("editor-mode-title").textContent = "➕ สร้างแม่แบบเฟอร์นิเจอร์ใหม่";
+          document.getElementById("edit-template-id").value = "";
+          document.getElementById("edit-template-name").value = "";
+          document.getElementById("edit-template-desc").value = "";
+          editingTemplateImageDataUrl = "";
+          editingSlots = [
+            { slotId: "slot_" + Date.now(), slotName: "ไม้โครง/ตัวตู้หลัก", defaultMaterialId: appState.materials[0]?.id || "", controlsThickness: true }
+          ];
+          editingParts = [
+            { partName: "แผงโครงหลัก", slotId: editingSlots[0].slotId, materialId: editingSlots[0].defaultMaterialId, formula: "2 * (H/100) * (D/100)" }
+          ];
+        } else {
+          document.getElementById("editor-mode-title").textContent = "✏️ แก้ไขแม่แบบเฟอร์นิเจอร์";
+          document.getElementById("edit-template-id").value = tpl.id;
+          document.getElementById("edit-template-name").value = tpl.name;
+          document.getElementById("edit-template-desc").value = tpl.description || "";
+          editingTemplateImageDataUrl = tpl.imageDataUrl || "";
+          editingSlots = JSON.parse(JSON.stringify(tpl.slots || []));
+          editingParts = JSON.parse(JSON.stringify(tpl.parts || []));
+        }
+
+        updateEditorImagePreview();
+        renderTemplatesList();
+        renderSlotsEditor();
+        renderPartsEditor();
+      }
+
+      function updateEditorImagePreview() {
+        const wrap = document.getElementById("edit-template-image-preview-wrap");
+        const img = document.getElementById("edit-template-image-preview");
+        const btnRemove = document.getElementById("btn-remove-template-image");
+        if (editingTemplateImageDataUrl) {
+          wrap.style.display = "block";
+          img.src = editingTemplateImageDataUrl;
+          btnRemove.style.display = "inline-flex";
+        } else {
+          wrap.style.display = "none";
+          img.src = "";
+          btnRemove.style.display = "none";
+        }
+      }
+
+      document.getElementById("edit-template-image-file").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            const maxDim = 480;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            editingTemplateImageDataUrl = c.toDataURL("image/jpeg", 0.82);
+            updateEditorImagePreview();
+            showToast("อัปโหลดรูปตัวอย่างเฟอร์นิเจอร์แล้ว", "success");
+          };
+          img.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btn-remove-template-image").addEventListener("click", () => {
+        editingTemplateImageDataUrl = "";
+        updateEditorImagePreview();
+      });
+
+      function renderSlotsEditor() {
+        const container = document.getElementById("template-slots-editor");
+        if (!container) return;
+
+        if (editingSlots.length === 0) {
+          container.innerHTML = `<p class="helper-text" style="margin:0;">ยังไม่มีกลุ่มวัสดุ (กด "+ เพิ่มกลุ่มวัสดุ" เพื่อให้สลับชนิดไม้ได้ตอนคำนวณ)</p>`;
+          return;
+        }
+
+        container.innerHTML = editingSlots
+          .map((slot, idx) => {
+            const matOpts = appState.materials
+              .map((m) => `<option value="${m.id}" ${m.id === slot.defaultMaterialId ? "selected" : ""}>${escapeHtml(m.name)}</option>`)
+              .join("");
+
+            return `
+              <div style="background:#FFFFFF; border:1px solid #F0D2B8; border-radius:8px; padding:8px 10px; margin-bottom:8px;">
+                <div class="slot-editor-grid">
+                  <div>
+                    <label style="font-size:11px;">ชื่อกลุ่มวัสดุ (Slot)</label>
+                    <input type="text" value="${escapeHtml(slot.slotName)}" onchange="window.__updateSlotField(${idx}, 'slotName', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;">วัสดุเริ่มต้น</label>
+                    <select onchange="window.__updateSlotField(${idx}, 'defaultMaterialId', this.value)">${matOpts}</select>
+                  </div>
+                  <label style="display:flex; align-items:center; gap:5px; font-size:12px; margin:0; cursor:pointer;">
+                    <input type="checkbox" ${slot.controlsThickness ? "checked" : ""} onchange="window.__toggleSlotThickness(${idx}, this.checked)" style="width:16px; height:16px;" />
+                    คุมความหนา T
+                  </label>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="window.__removeSlot(${idx})">ลบ</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("btn-add-slot").addEventListener("click", () => {
+        editingSlots.push({
+          slotId: "slot_" + Date.now() + "_" + editingSlots.length,
+          slotName: "กลุ่มวัสดุใหม่ #" + (editingSlots.length + 1),
+          defaultMaterialId: appState.materials[0]?.id || "",
+          controlsThickness: editingSlots.length === 0
+        });
+        renderSlotsEditor();
+        renderPartsEditor();
+      });
+
+      window.__updateSlotField = function (idx, field, val) {
+        if (!editingSlots[idx]) return;
+        editingSlots[idx][field] = val;
+        if (field === "slotName") renderPartsEditor();
+      };
+
+      window.__toggleSlotThickness = function (idx, checked) {
+        editingSlots.forEach((s, i) => {
+          s.controlsThickness = i === idx ? checked : false;
+        });
+        renderSlotsEditor();
+      };
+
+      window.__removeSlot = function (idx) {
+        const removedId = editingSlots[idx]?.slotId;
+        editingSlots.splice(idx, 1);
+        editingParts.forEach((p) => {
+          if (p.slotId === removedId) p.slotId = "";
+        });
+        renderSlotsEditor();
+        renderPartsEditor();
+      };
+
+      function renderPartsEditor() {
+        const container = document.getElementById("template-parts-editor");
+        if (!container) return;
+
+        if (editingParts.length === 0) {
+          container.innerHTML = `<p class="helper-text text-center">ยังไม่มีชิ้นส่วนประกอบ กด "+ เพิ่มชิ้นส่วนย่อย"</p>`;
+          return;
+        }
+
+        container.innerHTML = editingParts
+          .map((part, idx) => {
+            const slotOpts =
+              `<option value="">-- กำหนดวัสดุตรง (ไม่ผูก Slot) --</option>` +
+              editingSlots
+                .map((s) => `<option value="${s.slotId}" ${s.slotId === part.slotId ? "selected" : ""}>กลุ่ม: ${escapeHtml(s.slotName)}</option>`)
+                .join("");
+
+            const matOpts = appState.materials
+              .map((m) => `<option value="${m.id}" ${m.id === part.materialId ? "selected" : ""}>${escapeHtml(m.name)} (${escapeHtml(m.unit)})</option>`)
+              .join("");
+
+            return `
+              <div class="formula-item-card">
+                <div class="formula-item-grid">
+                  <div>
+                    <label style="font-size:11px;">ชื่อชิ้นส่วน / อุปกรณ์</label>
+                    <input type="text" value="${escapeHtml(part.partName)}" onchange="window.__updatePartField(${idx}, 'partName', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;">ผูกกลุ่มวัสดุ (Slot)</label>
+                    <select onchange="window.__updatePartField(${idx}, 'slotId', this.value)">${slotOpts}</select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px;">สูตรปริมาณ (ตัวแปร W, H, D, T)</label>
+                    <input type="text" class="formula-code" style="width:100%; font-size:13px;" value="${escapeHtml(part.formula)}" onchange="window.__updatePartField(${idx}, 'formula', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;">วัสดุสำรอง/ตรง</label>
+                    <select onchange="window.__updatePartField(${idx}, 'materialId', this.value)" ${part.slotId ? "disabled" : ""}>${matOpts}</select>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="window.__removePart(${idx})">ลบ</button>
+                </div>
+                <div class="snippet-bar">
+                  <button type="button" class="snippet-btn" onclick="window.__applyFormulaSnippet(${idx}, '2 * (H/100) * (D/100)')">แผงข้าง 2 ชิ้น (ตร.ม.)</button>
+                  <button type="button" class="snippet-btn" onclick="window.__applyFormulaSnippet(${idx}, '2 * ((W - 2*T)/100) * (D/100)')">แผงบน-ล่าง หักหนา T</button>
+                  <button type="button" class="snippet-btn" onclick="window.__applyFormulaSnippet(${idx}, '((2*W + 2*H)/100) * 1.1')">ปิดขอบ PVC (+10%)</button>
+                  <button type="button" class="snippet-btn" onclick="window.__applyFormulaSnippet(${idx}, 'Math.ceil(D / 25) * 4 + 8')">สกรูเกลียว (ทุก 25 ซม.)</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      window.__updatePartField = function (idx, field, val) {
+        if (!editingParts[idx]) return;
+        editingParts[idx][field] = val;
+        if (field === "slotId") renderPartsEditor();
+      };
+
+      window.__applyFormulaSnippet = function (idx, snippet) {
+        if (!editingParts[idx]) return;
+        editingParts[idx].formula = snippet;
+        renderPartsEditor();
+      };
+
+      window.__removePart = function (idx) {
+        editingParts.splice(idx, 1);
+        renderPartsEditor();
+      };
+
+      function resolveEditorPartMaterial(part) {
+        if (part.slotId) {
+          const slot = editingSlots.find((s) => s.slotId === part.slotId);
+          if (slot) {
+            return appState.materials.find((m) => m.id === slot.defaultMaterialId);
+          }
+        }
+        return appState.materials.find((m) => m.id === part.materialId);
+      }
+
+      function getEditorSimulatedVars() {
+        let simT = 1.8;
+        const ctrlSlot = editingSlots.find((s) => s.controlsThickness);
+        if (ctrlSlot) {
+          const mat = appState.materials.find((m) => m.id === ctrlSlot.defaultMaterialId);
+          if (mat && Number(mat.thickness) > 0) simT = Number(mat.thickness);
+        }
+        return { W: 120, H: 200, D: 60, T: simT };
+      }
+
+      document.getElementById("btn-new-template").addEventListener("click", () => {
+        loadTemplateIntoEditor(null);
+      });
+
+      document.getElementById("btn-add-part").addEventListener("click", () => {
+        const defaultSlot = editingSlots[0];
+        editingParts.push({
+          partName: "ชิ้นส่วนใหม่",
+          slotId: defaultSlot ? defaultSlot.slotId : "",
+          materialId: defaultSlot ? defaultSlot.defaultMaterialId : appState.materials[0]?.id || "",
+          formula: "1"
+        });
+        renderPartsEditor();
+      });
+
+      document.getElementById("btn-save-template").addEventListener("click", () => {
+        const name = document.getElementById("edit-template-name").value.trim();
+        const desc = document.getElementById("edit-template-desc").value.trim();
+        const existingId = document.getElementById("edit-template-id").value;
+
+        if (!name) {
+          showToast("กรุณากรอกชื่อชนิดเฟอร์นิเจอร์", "error");
+          return;
+        }
+        if (editingParts.length === 0) {
+          showToast("กรุณาเพิ่มชิ้นส่วนประกอบอย่างน้อย 1 รายการ", "error");
+          return;
+        }
+
+        const tplPayload = {
+          id: existingId || "tpl_" + Date.now(),
+          name,
+          description: desc,
+          imageDataUrl: editingTemplateImageDataUrl || "",
+          slots: editingSlots,
+          parts: editingParts
+        };
+
+        if (existingId) {
+          const idx = appState.templates.findIndex((t) => t.id === existingId);
+          if (idx !== -1) {
+            appState.templates[idx] = tplPayload;
+          }
+        } else {
+          appState.templates.push(tplPayload);
+          document.getElementById("edit-template-id").value = tplPayload.id;
+        }
+
+        saveState();
+        renderTemplatesList();
+        populateTemplateDropdown();
+        if (document.getElementById("calc-template").value === tplPayload.id) {
+          initSlotSelectionsForTemplate(tplPayload, true);
+          renderCalculator();
+        }
+        showToast("บันทึกแม่แบบเฟอร์นิเจอร์เรียบร้อยแล้ว", "success");
+      });
+
+      document.getElementById("btn-test-formula").addEventListener("click", () => {
+        const box = document.getElementById("formula-test-box");
+        const resDiv = document.getElementById("formula-test-result");
+        const simVars = getEditorSimulatedVars();
+        document.getElementById("formula-test-header").textContent = `🧪 ผลทดสอบคำนวณสูตร (จำลองขนาด W=${simVars.W}, H=${simVars.H}, D=${simVars.D}, T=${simVars.T} ซม.)`;
+        box.style.display = "block";
+
+        let total = 0;
+        const lines = editingParts.map((p) => {
+          const qty = evaluateFormula(p.formula, simVars);
+          const mat = resolveEditorPartMaterial(p);
+          const cost = isNaN(qty) ? 0 : qty * (mat ? mat.currentPrice : 0);
+          total += cost;
+          return `<div>• <strong>${escapeHtml(p.partName)}</strong> (${mat ? escapeHtml(mat.name) : "-"}): ${
+            isNaN(qty) ? '<span style="color:red;">สูตรผิดพลาด</span>' : `${formatQty(qty)} ${mat ? escapeHtml(mat.unit) : ""}`
+          } = <strong>${formatCurrency(cost)} ฿</strong></div>`;
+        });
+        lines.push(`<div style="margin-top:6px; padding-top:6px; border-top:1px solid #B6D4F2;"><strong>รวมต้นทุนจำลอง: ${formatCurrency(total)} บาท</strong></div>`);
+        resDiv.innerHTML = lines.join("");
+      });
+
+      /* =====================================================================
+       * 8. TAB 3: MATERIALS & PRICE HISTORY CHART (PURE HTML5 CANVAS)
+       * ===================================================================== */
+      function renderMaterialsTable() {
+        const keyword = document.getElementById("mat-search").value.trim().toLowerCase();
+        const tbody = document.getElementById("materials-table-body");
+        tbody.innerHTML = "";
+
+        const filtered = appState.materials.filter(
+          (m) => m.name.toLowerCase().includes(keyword) || m.category.toLowerCase().includes(keyword)
+        );
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center" style="padding:20px; color:var(--text-muted);">ไม่พบรายการวัสดุ</td></tr>`;
+          return;
+        }
+
+        filtered.forEach((mat) => {
+          const hist = mat.history || [];
+          let trendHtml = `<span class="badge badge-flat">คงที่</span>`;
+          if (hist.length >= 2) {
+            const latest = hist[hist.length - 1].price;
+            const prev = hist[hist.length - 2].price;
+            const diffPct = prev > 0 ? ((latest - prev) / prev) * 100 : 0;
+            if (diffPct > 0.05) {
+              trendHtml = `<span class="badge badge-up">▲ +${diffPct.toFixed(1)}%</span>`;
+            } else if (diffPct < -0.05) {
+              trendHtml = `<span class="badge badge-down">▼ ${diffPct.toFixed(1)}%</span>`;
+            }
+          }
+
+          const thickBadge =
+            Number(mat.thickness) > 0
+              ? `<div style="font-size:11px; color:var(--info); font-weight:600;">หนา ${mat.thickness} ซม.</div>`
+              : "";
+
+          const tr = document.createElement("tr");
+          if (mat.id === appState.selectedChartMaterialId) {
+            tr.style.background = "#FDF4EC";
+          }
+          tr.innerHTML = `
+            <td>
+              <div style="font-weight:700;">${escapeHtml(mat.name)}</div>
+              <span class="badge" style="font-size:11px;">${escapeHtml(mat.category)}</span>
+              <span style="font-size:11px; color:var(--text-muted);"> • บันทึก ${hist.length} ครั้ง</span>
+            </td>
+            <td>
+              <div>${escapeHtml(mat.unit)}</div>
+              ${thickBadge}
+            </td>
+            <td class="text-right"><strong style="font-size:15px;">${formatCurrency(mat.currentPrice)} ฿</strong></td>
+            <td class="text-center">${trendHtml}</td>
+            <td class="text-right" style="white-space:nowrap;">
+              <button class="btn btn-sm btn-info" onclick="window.__viewPriceChart('${mat.id}')">📈 กราฟ</button>
+              <button class="btn btn-sm btn-primary" onclick="window.__openUpdatePrice('${mat.id}')">💲 อัปเดตราคา</button>
+              <button class="btn btn-sm btn-danger" onclick="window.__deleteMaterial('${mat.id}')">ลบ</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("mat-search").addEventListener("input", renderMaterialsTable);
+
+      // Add New Material
+      document.getElementById("btn-add-material").addEventListener("click", () => {
+        const name = document.getElementById("mat-name").value.trim();
+        const category = document.getElementById("mat-category").value;
+        const unit = document.getElementById("mat-unit").value.trim();
+        const thickness = parseFloat(document.getElementById("mat-thickness").value) || 0;
+        const price = parseFloat(document.getElementById("mat-price").value);
+        const supplier = document.getElementById("mat-supplier").value.trim() || "ราคาเริ่มต้น";
+
+        if (!name || !unit || isNaN(price) || price < 0) {
+          showToast("กรุณากรอกชื่อวัสดุ หน่วยใช้งาน และราคาให้ครบถ้วน", "error");
+          return;
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        const newMat = {
+          id: "mat_" + Date.now(),
+          name,
+          category,
+          unit,
+          thickness,
+          currentPrice: price,
+          history: [{ date: today, price, note: supplier }]
+        };
+
+        appState.materials.push(newMat);
+        appState.selectedChartMaterialId = newMat.id;
+        saveState();
+
+        document.getElementById("mat-name").value = "";
+        document.getElementById("mat-unit").value = "";
+        document.getElementById("mat-thickness").value = "";
+        document.getElementById("mat-price").value = "";
+        document.getElementById("mat-supplier").value = "";
+
+        renderMaterialsTable();
+        renderPriceChart(newMat.id);
+        renderSlotsEditor();
+        renderPartsEditor();
+        showToast("เพิ่มวัสดุใหม่เข้าคลังเรียบร้อยแล้ว", "success");
+      });
+
+      // Open Update Price Modal
+      window.__openUpdatePrice = function (id) {
+        const mat = appState.materials.find((m) => m.id === id);
+        if (!mat) return;
+        document.getElementById("upd-mat-id").value = mat.id;
+        document.getElementById("upd-mat-name").textContent = `${mat.name} (หน่วย: ${mat.unit})`;
+        document.getElementById("upd-mat-old-price").textContent = `ราคาเดิมล่าสุด: ${formatCurrency(mat.currentPrice)} บาท/${mat.unit}`;
+        document.getElementById("upd-price-val").value = mat.currentPrice;
+        document.getElementById("upd-price-date").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("upd-price-note").value = "";
+        document.getElementById("modal-update-price").classList.add("open");
+      };
+
+      function closePriceModal() {
+        document.getElementById("modal-update-price").classList.remove("open");
+      }
+
+      document.getElementById("btn-close-price-modal").onclick = closePriceModal;
+      document.getElementById("btn-cancel-price-modal").onclick = closePriceModal;
+
+      document.getElementById("btn-confirm-price-update").addEventListener("click", () => {
+        const id = document.getElementById("upd-mat-id").value;
+        const newPrice = parseFloat(document.getElementById("upd-price-val").value);
+        const date = document.getElementById("upd-price-date").value || new Date().toISOString().slice(0, 10);
+        const note = document.getElementById("upd-price-note").value.trim() || "อัปเดตราคาซื้อใหม่";
+
+        if (isNaN(newPrice) || newPrice < 0) {
+          showToast("กรุณากรอกราคาใหม่ให้ถูกต้อง", "error");
+          return;
+        }
+
+        const mat = appState.materials.find((m) => m.id === id);
+        if (!mat) return;
+
+        mat.currentPrice = newPrice;
+        mat.history = mat.history || [];
+        mat.history.push({ date, price: newPrice, note });
+        mat.history.sort((a, b) => a.date.localeCompare(b.date));
+
+        appState.selectedChartMaterialId = mat.id;
+        saveState();
+        closePriceModal();
+        renderMaterialsTable();
+        renderPriceChart(mat.id);
+        renderCalculator();
+        showToast(`อัปเดตราคา "${mat.name}" เป็น ${formatCurrency(newPrice)} บาท แล้ว`, "success");
+      });
+
+      window.__deleteMaterial = function (id) {
+        showConfirm("ลบรายการวัสดุ", "ต้องการลบวัสดุนี้ออกจากคลังใช่หรือไม่?", () => {
+          appState.materials = appState.materials.filter((m) => m.id !== id);
+          if (appState.selectedChartMaterialId === id) {
+            appState.selectedChartMaterialId = appState.materials[0]?.id || null;
+          }
+          saveState();
+          renderMaterialsTable();
+          renderPriceChart(appState.selectedChartMaterialId);
+          showToast("ลบรายการวัสดุแล้ว", "info");
+        });
+      };
+
+      window.__viewPriceChart = function (id) {
+        appState.selectedChartMaterialId = id;
+        saveState();
+        renderMaterialsTable();
+        renderPriceChart(id);
+      };
+
+      /* Pure HTML5 Canvas Line Chart Renderer */
+      function renderPriceChart(matId) {
+        const canvas = document.getElementById("price-history-canvas");
+        const titleEl = document.getElementById("chart-mat-title");
+        const statsEl = document.getElementById("chart-mat-stats");
+        const logEl = document.getElementById("chart-history-log");
+
+        const mat = appState.materials.find((m) => m.id === matId) || appState.materials[0];
+        if (!mat) {
+          titleEl.textContent = "ไม่มีข้อมูลวัสดุ";
+          statsEl.textContent = "";
+          logEl.innerHTML = "";
+          return;
+        }
+
+        appState.selectedChartMaterialId = mat.id;
+        const hist = mat.history || [];
+        titleEl.textContent = `${mat.name} (บาท / ${mat.unit})`;
+
+        if (hist.length > 0) {
+          const prices = hist.map((h) => h.price);
+          const minP = Math.min(...prices);
+          const maxP = Math.max(...prices);
+          const firstP = prices[0];
+          const lastP = prices[prices.length - 1];
+          const totalChangePct = firstP > 0 ? ((lastP - firstP) / firstP) * 100 : 0;
+          const sign = totalChangePct > 0 ? "+" : "";
+
+          statsEl.innerHTML = `ต่ำสุด: <strong>${formatCurrency(minP)}</strong> | สูงสุด: <strong>${formatCurrency(maxP)}</strong> | เทียบครั้งแรก: <strong style="color:${totalChangePct > 0 ? 'var(--danger)' : 'var(--success)'};">${sign}${totalChangePct.toFixed(1)}%</strong>`;
+        }
+
+        // Render History Log List below chart
+        logEl.innerHTML = `
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">ประวัติการซื้อแต่ละครั้ง:</div>
+          <div style="max-height:130px; overflow-y:auto; border:1px solid var(--border); border-radius:var(--radius-sm); padding:6px 10px; background:#FFFDFB; font-size:12px;">
+            ${[...hist]
+              .reverse()
+              .map(
+                (h) => `
+              <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--bg-sub);">
+                <span>📅 ${escapeHtml(h.date)} <span style="color:var(--text-muted);">(${escapeHtml(h.note || "-")})</span></span>
+                <strong>${formatCurrency(h.price)} ฿</strong>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        `;
+
+        // Draw on Canvas with High-DPI support
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.max(280, rect.width - 20);
+        const height = Math.max(220, rect.height - 20);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        if (hist.length === 0) return;
+
+        const padLeft = 56;
+        const padRight = 24;
+        const padTop = 26;
+        const padBottom = 36;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const prices = hist.map((h) => h.price);
+        let minVal = Math.min(...prices);
+        let maxVal = Math.max(...prices);
+        if (minVal === maxVal) {
+          minVal = minVal * 0.9;
+          maxVal = maxVal * 1.1 || 10;
+        } else {
+          const margin = (maxVal - minVal) * 0.18;
+          minVal = Math.max(0, minVal - margin);
+          maxVal = maxVal + margin;
+        }
+
+        // Draw Horizontal Grid Lines & Y Labels
+        ctx.strokeStyle = "#EAE2D7";
+        ctx.fillStyle = "#7A7064";
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, Sarabun, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+
+        const gridSteps = 4;
+        for (let i = 0; i <= gridSteps; i++) {
+          const ratio = i / gridSteps;
+          const y = padTop + plotH - ratio * plotH;
+          const val = minVal + ratio * (maxVal - minVal);
+
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillText(val.toFixed(val < 10 ? 2 : 0), padLeft - 8, y);
+        }
+
+        // Calculate Points
+        const points = hist.map((h, i) => {
+          const x = hist.length === 1 ? padLeft + plotW / 2 : padLeft + (i / (hist.length - 1)) * plotW;
+          const y = padTop + plotH - ((h.price - minVal) / (maxVal - minVal)) * plotH;
+          return { x, y, price: h.price, date: h.date };
+        });
+
+        // Area Fill under Line
+        if (points.length > 1) {
+          const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+          grad.addColorStop(0, "rgba(184, 93, 25, 0.22)");
+          grad.addColorStop(1, "rgba(184, 93, 25, 0.01)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, padTop + plotH);
+          points.forEach((p) => ctx.lineTo(p.x, p.y));
+          ctx.lineTo(points[points.length - 1].x, padTop + plotH);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Draw Line
+        ctx.strokeStyle = "#B85D19";
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        points.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        // Draw Points, Price Labels, and X-Axis Dates
+        points.forEach((p) => {
+          // Outer dot
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#B85D19";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Price label above dot
+          ctx.fillStyle = "#1F1D1A";
+          ctx.font = "bold 11px -apple-system, BlinkMacSystemFont, Sarabun, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(formatCurrency(p.price), p.x, p.y - 8);
+
+          // Date label on X axis (MM-DD)
+          ctx.fillStyle = "#6E655A";
+          ctx.font = "10px -apple-system, BlinkMacSystemFont, Sarabun, sans-serif";
+          ctx.textBaseline = "top";
+          const shortDate = p.date.length >= 10 ? p.date.slice(5) : p.date;
+          ctx.fillText(shortDate, p.x, padTop + plotH + 8);
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        if (document.getElementById("tab-materials").classList.contains("active")) {
+          renderPriceChart(appState.selectedChartMaterialId);
+        }
+      });
+
+      /* =====================================================================
+       * 8.5 STANDARD LABOR RATES MANAGEMENT
+       * ===================================================================== */
+      function renderLaborRatesTable() {
+        const tbody = document.getElementById("labor-table-body");
+        if (!tbody) return;
+        const rates = appState.laborRates || [];
+        if (rates.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="padding:16px; color:var(--text-muted);">ยังไม่มีรายการค่าแรงกลาง</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rates
+          .map((lab) => {
+            const typeLabel =
+              lab.calcType === "fixed"
+                ? "เหมาต่อชุด (บาท/ชุด)"
+                : lab.calcType === "area_wh"
+                ? "ตามพื้นที่ W×H (บาท/ตร.ม.)"
+                : "% ของค่าวัสดุ";
+            const rateDisplay =
+              lab.calcType === "pct_material" ? `${lab.rate}%` : `${formatCurrency(lab.rate)} ฿`;
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(lab.name)}</strong></td>
+                <td><span class="badge">${typeLabel}</span></td>
+                <td class="text-right"><strong>${rateDisplay}</strong></td>
+                <td class="text-right">
+                  <button type="button" class="btn btn-sm btn-danger" onclick="window.__deleteLaborRate('${lab.id}')">ลบ</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      document.getElementById("btn-add-labor").addEventListener("click", () => {
+        const name = document.getElementById("labor-name").value.trim();
+        const calcType = document.getElementById("labor-type").value;
+        const rate = parseFloat(document.getElementById("labor-rate").value);
+
+        if (!name || isNaN(rate) || rate < 0) {
+          showToast("กรุณากรอกชื่อรายการค่าแรงและอัตราค่าแรงให้ถูกต้อง", "error");
+          return;
+        }
+
+        const newLab = {
+          id: "lab_" + Date.now(),
+          name,
+          calcType,
+          rate,
+          defaultChecked: true
+        };
+        appState.laborRates.push(newLab);
+        activeLaborSelections[newLab.id] = true;
+        saveState();
+
+        document.getElementById("labor-name").value = "";
+        document.getElementById("labor-rate").value = "";
+        renderLaborRatesTable();
+        renderCalculator();
+        showToast("เพิ่มรายการค่าแรงกลางเรียบร้อยแล้ว", "success");
+      });
+
+      window.__deleteLaborRate = function (id) {
+        appState.laborRates = (appState.laborRates || []).filter((l) => l.id !== id);
+        delete activeLaborSelections[id];
+        saveState();
+        renderLaborRatesTable();
+        renderCalculator();
+        showToast("ลบรายการค่าแรงกลางแล้ว", "info");
+      };
+
+      /* =====================================================================
+       * 9. TAB 4: FIREBASE REST SYNC & JSON BACKUP
+       * ===================================================================== */
+      function loadSyncSettingsUI() {
+        const cfg = appState.firebaseConfig || { url: "", room: "my-woodshop-2026" };
+        document.getElementById("fb-url").value = cfg.url || "";
+        document.getElementById("fb-room").value = cfg.room || "my-woodshop-2026";
+        updateSyncBadge(Boolean(cfg.url));
+      }
+
+      function updateSyncBadge(configured) {
+        const badge = document.getElementById("sync-status-badge");
+        if (configured) {
+          badge.innerHTML = `<span class="status-dot" style="background:var(--success);"></span>ตั้งค่า Cloud แล้ว`;
+        } else {
+          badge.innerHTML = `<span class="status-dot" style="background:#888;"></span>ออฟไลน์ (Local)`;
+        }
+      }
+
+      function getFirebaseEndpoint() {
+        let url = document.getElementById("fb-url").value.trim().replace(/\/+$/, "");
+        const room = document.getElementById("fb-room").value.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+        if (!url || !room) return null;
+        return `${url}/furniture_bom_rooms/${room}.json`;
+      }
+
+      document.getElementById("btn-fb-save-cfg").addEventListener("click", () => {
+        const url = document.getElementById("fb-url").value.trim();
+        const room = document.getElementById("fb-room").value.trim();
+        appState.firebaseConfig = { url, room };
+        saveState();
+        updateSyncBadge(Boolean(url && room));
+        showToast("บันทึกการตั้งค่า Firebase เรียบร้อยแล้ว", "success");
+      });
+
+      document.getElementById("btn-fb-push").addEventListener("click", async () => {
+        const endpoint = getFirebaseEndpoint();
+        if (!endpoint) {
+          showToast("กรุณากรอก Firebase Database URL และ Room ID ให้ครบถ้วน", "error");
+          return;
+        }
+        try {
+          appState.firebaseConfig = {
+            url: document.getElementById("fb-url").value.trim(),
+            room: document.getElementById("fb-room").value.trim()
+          };
+          saveState();
+          const payload = {
+            updatedAt: new Date().toISOString(),
+            materials: appState.materials,
+            laborRates: appState.laborRates,
+            templates: appState.templates,
+            savedQuotes: appState.savedQuotes,
+            savedQuotations: appState.savedQuotations,
+            activeQuotation: appState.activeQuotation
+          };
+          const res = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncBadge(true);
+          showToast("อัปโหลดข้อมูลขึ้น Cloud สำเร็จ! เปิดดึงข้อมูลบนอีกเครื่องได้เลย", "success");
+        } catch (err) {
+          showToast("อัปโหลดไม่สำเร็จ ตรวจสอบ URL หรือ Rules ของ Firebase: " + err.message, "error");
+        }
+      });
+
+      document.getElementById("btn-fb-pull").addEventListener("click", async () => {
+        const endpoint = getFirebaseEndpoint();
+        if (!endpoint) {
+          showToast("กรุณากรอก Firebase Database URL และ Room ID ให้ครบถ้วน", "error");
+          return;
+        }
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const remote = await res.json();
+          if (!remote || !remote.materials || !remote.templates) {
+            showToast("ไม่พบข้อมูลในห้องนี้บน Cloud (ลองกดอัปโหลดจากเครื่องหลักก่อน)", "error");
+            return;
+          }
+          appState.materials = remote.materials;
+          if (Array.isArray(remote.laborRates)) appState.laborRates = remote.laborRates;
+          appState.templates = remote.templates;
+          appState.savedQuotes = remote.savedQuotes || [];
+          if (Array.isArray(remote.savedQuotations)) appState.savedQuotations = remote.savedQuotations;
+          if (remote.activeQuotation) {
+            appState.activeQuotation = remote.activeQuotation;
+          }
+          appState.selectedChartMaterialId = appState.materials[0]?.id || null;
+          saveState();
+          refreshAllViews();
+          showToast("ดึงข้อมูลล่าสุดจาก Cloud เรียบร้อยแล้ว!", "success");
+        } catch (err) {
+          showToast("ดึงข้อมูลไม่สำเร็จ: " + err.message, "error");
+        }
+      });
+
+      // Export JSON Backup
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `furniture-bom-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("ดาวน์โหลดไฟล์สำรองข้อมูล .json เรียบร้อยแล้ว", "success");
+      });
+
+      // Import JSON Backup
+      document.getElementById("input-import-json").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (!Array.isArray(parsed.materials) || !Array.isArray(parsed.templates)) {
+              throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+            }
+            appState = parsed;
+            saveState();
+            refreshAllViews();
+            showToast("กู้คืนข้อมูลจากไฟล์สำเร็จ!", "success");
+          } catch (err) {
+            showToast("นำเข้าไฟล์ล้มเหลว: " + err.message, "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Clear All Sample Data
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        showConfirm(
+          "ล้างข้อมูลทั้งหมด",
+          "ระบบจะลบรายการวัสดุ แม่แบบ และประวัติราคาทั้งหมดเพื่อเริ่มระบบว่าง ยืนยันหรือไม่?",
+          () => {
+            appState.materials = [];
+            appState.templates = [];
+            appState.savedQuotes = [];
+            appState.selectedChartMaterialId = null;
+            saveState();
+            refreshAllViews();
+            showToast("ล้างข้อมูลทั้งหมดเรียบร้อย พร้อมเริ่มกรอกข้อมูลจริง", "info");
+          }
+        );
+      });
+
+      // Reset Demo Data
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        showConfirm(
+          "โหลดข้อมูลตัวอย่างใหม่",
+          "ข้อมูลปัจจุบันจะถูกแทนที่ด้วยข้อมูลตัวอย่างเริ่มต้น ยืนยันหรือไม่?",
+          () => {
+            const cfg = appState.firebaseConfig;
+            appState = getDefaultData();
+            appState.firebaseConfig = cfg;
+            saveState();
+            refreshAllViews();
+            showToast("โหลดข้อมูลตัวอย่างเรียบร้อยแล้ว", "success");
+          }
+        );
+      });
+
+      /* =====================================================================
+       * 10. HELPERS & INITIALIZATION
+       * ===================================================================== */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function refreshAllViews() {
+        populateTemplateDropdown();
+        const initTpl = appState.templates.find((t) => t.id === document.getElementById("calc-template").value) || appState.templates[0];
+        initSlotSelectionsForTemplate(initTpl, true);
+        renderCalculator();
+        renderQuotationTab();
+        renderTemplatesList();
+        loadTemplateIntoEditor(appState.templates[0] || null);
+        renderMaterialsTable();
+        renderLaborRatesTable();
+        renderPriceChart(appState.selectedChartMaterialId);
+        loadSyncSettingsUI();
+      }
+
+      // Initialize app on load
+      refreshAllViews();
+    })();
+  </script>
+</body>
+</html>
